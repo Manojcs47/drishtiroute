@@ -1,0 +1,21 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+
+# AWS SAM build output
+.aws-sam/
+
+# Local configuration and secrets (credentials live only in ~/.aws)
+.env
+*.local.*
+
+# Probe / tool scratch output (never commit provider responses)
+tools/out/
+
+# OS
+.DS_Store
