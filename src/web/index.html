@@ -87,28 +87,99 @@
 
       <div id="result" class="result" hidden>
         <div class="cards" id="cards"></div>
-        <div class="panel">
-          <h2>All departures compared</h2>
-          <p class="hint">Burden in equivalent km of low visibility (model). Worst case is the highest of the 0.8×, 1.0× and 1.2× travel-time scenarios.</p>
-          <div class="table-wrap">
-            <table id="candidates-table">
-              <caption class="visually-hidden">Low-visibility burden for each candidate departure</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Departure (IST)</th>
-                  <th scope="col">Wait</th>
-                  <th scope="col" class="num">Worst case</th>
-                  <th scope="col" class="num">Nominal</th>
-                  <th scope="col" class="num">0.8×–1.2× range</th>
-                  <th scope="col" class="num">km below 500 m</th>
-                  <th scope="col" class="num">Min visibility (m)</th>
-                  <th scope="col">Note</th>
-                </tr>
-              </thead>
-              <tbody id="candidates-body"></tbody>
-            </table>
-          </div>
-        </div>
+
+        <section class="panel" aria-labelledby="frontier-title">
+          <h2 id="frontier-title">Fog Exposure Frontier</h2>
+          <p class="hint">Low-visibility burden (model) for each departure you could choose. The band shows how the burden changes if the trip takes 0.8× to 1.2× the usual time. A later departure is picked only if its worst case (the top of the band) is within the tolerance line.</p>
+          <ul class="legend">
+            <li><svg class="key" viewBox="0 0 24 12" aria-hidden="true"><line class="key-line" x1="1" y1="6" x2="23" y2="6"/><circle class="key-dot" cx="12" cy="6" r="4"/></svg>Nominal (1.0× travel time)</li>
+            <li><svg class="key" viewBox="0 0 24 12" aria-hidden="true"><rect class="key-band" x="1" y="1" width="22" height="10" rx="2"/></svg>0.8×–1.2× travel-time range</li>
+            <li id="legend-ref"><svg class="key" viewBox="0 0 24 12" aria-hidden="true"><line class="key-ref" x1="1" y1="6" x2="23" y2="6"/></svg>Best worst case + tolerance</li>
+          </ul>
+          <figure class="chart" id="frontier-figure">
+            <svg id="frontier" class="frontier" role="img" aria-labelledby="frontier-desc"></svg>
+            <figcaption id="frontier-desc" class="visually-hidden"></figcaption>
+          </figure>
+          <details class="table-view">
+            <summary>Show as table</summary>
+            <div class="table-wrap">
+              <table id="candidates-table">
+                <caption class="visually-hidden">Low-visibility burden for each candidate departure</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Departure (IST)</th>
+                    <th scope="col">Wait</th>
+                    <th scope="col" class="num">Worst case</th>
+                    <th scope="col" class="num">Nominal</th>
+                    <th scope="col" class="num">0.8×–1.2× range</th>
+                    <th scope="col" class="num">km below 500 m</th>
+                    <th scope="col" class="num">Min visibility (m)</th>
+                    <th scope="col">Note</th>
+                  </tr>
+                </thead>
+                <tbody id="candidates-body"></tbody>
+              </table>
+            </div>
+          </details>
+        </section>
+
+        <section class="panel" aria-labelledby="segments-title">
+          <h2 id="segments-title">Where the burden comes from</h2>
+          <p class="hint" id="picker-hint">Pick a departure to see modelled visibility along the route at the time you would reach each segment.</p>
+          <div class="picker" id="picker" role="group" aria-labelledby="picker-hint"></div>
+          <p class="segments-caption" id="segments-caption"></p>
+          <ul class="legend">
+            <li><span class="swatch vis-c0" aria-hidden="true"></span>1,000 m or more (no penalty)</li>
+            <li><span class="swatch vis-c1" aria-hidden="true"></span>500–999 m</li>
+            <li><span class="swatch vis-c2" aria-hidden="true"></span>200–499 m</li>
+            <li><span class="swatch vis-c3" aria-hidden="true"></span>Below 200 m</li>
+            <li><span class="swatch vis-missing" aria-hidden="true"></span>No data</li>
+          </ul>
+          <figure class="chart" id="strip-figure">
+            <svg id="strip" class="strip" role="img" aria-labelledby="strip-desc"></svg>
+            <figcaption id="strip-desc" class="visually-hidden"></figcaption>
+          </figure>
+          <details class="table-view" open>
+            <summary>Segments as table</summary>
+            <div class="table-wrap">
+              <table id="segments-table">
+                <caption class="visually-hidden">Modelled visibility for each route segment at the chosen departure</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Segment</th>
+                    <th scope="col" class="num">km range</th>
+                    <th scope="col">ETA (IST)</th>
+                    <th scope="col" class="num">Visibility (m)</th>
+                    <th scope="col" class="num">Penalty</th>
+                    <th scope="col" class="num">Burden (eq-km)</th>
+                  </tr>
+                </thead>
+                <tbody id="segments-body"></tbody>
+              </table>
+            </div>
+          </details>
+        </section>
+
+        <details class="panel disclosure" id="provenance">
+          <summary>How this was calculated</summary>
+          <dl class="facts" id="provenance-list"></dl>
+          <h3>Notices for this result</h3>
+          <ul class="notes" id="warnings-list"></ul>
+          <h3>Data sources and attribution</h3>
+          <ul class="notes" id="attribution-list"></ul>
+        </details>
+
+        <details class="panel disclosure" id="limitations">
+          <summary>Limitations</summary>
+          <ul class="notes">
+            <li>One fixed route per corridor. Timing assumes constant speed within each route leg, and traffic is ignored.</li>
+            <li>Forecast cells are coarse (about 9 km). Visibility is sampled only at segment midpoints, with hourly interpolation.</li>
+            <li>No road observations and no calibrated uncertainty. The 0.8×–1.2× band is a stress test, not a confidence interval.</li>
+            <li>Low model visibility may reflect haze or smog, not only fog.</li>
+            <li>Road closures and official warnings are not included.</li>
+            <li>This tool cannot judge whether travel is safe. Official advisories take precedence.</li>
+          </ul>
+        </details>
       </div>
     </section>
   </main>
