@@ -1,0 +1,90 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >-
+  DrishtiRoute: compares departure times for a preset intercity drive by modelled
+  low-visibility burden. One Lambda behind an HTTP API; no storage. (docs/06 §3)
+
+Parameters:
+  LiveEnabled:
+    Type: String
+    AllowedValues: ["true", "false"]
+    Default: "true"
+    Description: Kill switch. "false" makes live analysis return 503 LIVE_DISABLED; replay keeps working.
+  ReservedConcurrency:
+    Type: Number
+    Default: 0
+    MinValue: 0
+    MaxValue: 5
+    Description: 0 means no reservation. Only set above 0 if UnreservedConcurrentExecutions >= 102.
+
+Conditions:
+  UseReservedConcurrency: !Not [!Equals [!Ref ReservedConcurrency, 0]]
+
+Resources:
+  ApiLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/drishtiroute-api
+      RetentionInDays: 7
+
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      DefaultRouteSettings:
+        ThrottlingRateLimit: 5
+        ThrottlingBurstLimit: 10
+      RouteSettings:
+        "POST /analyse":
+          ThrottlingRateLimit: 1
+          ThrottlingBurstLimit: 3
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: drishtiroute-api
+      CodeUri: src/
+      Handler: handler.lambda_handler
+      Runtime: python3.14
+      Architectures: [x86_64]
+      MemorySize: 512
+      Timeout: 25
+      ReservedConcurrentExecutions: !If [UseReservedConcurrency, !Ref ReservedConcurrency, !Ref AWS::NoValue]
+      # The routes region comes from AWS_REGION, which Lambda sets to the deploy region.
+      Environment:
+        Variables:
+          LIVE_ENABLED: !Ref LiveEnabled
+          WEATHER_MODEL: ecmwf_ifs
+      LoggingConfig:
+        LogFormat: Text
+        LogGroup: !Ref ApiLogGroup
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: geo-routes:CalculateRoutes
+              Resource: !Sub "arn:${AWS::Partition}:geo-routes:${AWS::Region}::provider/default"
+      Events:
+        Index:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /
+            Method: GET
+        Static:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /static/{file}
+            Method: GET
+        Analyse:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /analyse
+            Method: POST
+
+Outputs:
+  ApiUrl:
+    Description: Public URL (same origin for the UI and the API)
+    Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/"
+  FunctionName:
+    Value: !Ref ApiFunction

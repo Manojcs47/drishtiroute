@@ -1,0 +1,19 @@
+# SAM deploy settings (docs/06 §3). No secrets: credentials live only in ~/.aws.
+version = 0.1
+
+[default.global.parameters]
+stack_name = "drishtiroute"
+
+[default.build.parameters]
+cached = true
+
+[default.validate.parameters]
+lint = true
+
+[default.deploy.parameters]
+stack_name = "drishtiroute"
+region = "ap-south-1"
+resolve_s3 = true
+capabilities = "CAPABILITY_IAM"
+confirm_changeset = true
+parameter_overrides = "LiveEnabled=true ReservedConcurrency=0"
