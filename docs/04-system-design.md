@@ -419,7 +419,7 @@ This uses `urllib.request` with timeout `min(5, remaining − 1)`, a header `Use
 
 | Condition | Result |
 | --- | --- |
-| HTTP 400 with `{"error": true, "reason": ...}` | `WEATHER_UNAVAILABLE` (reason logged, truncated to 200 characters) |
+| HTTP 400 with `{"error": true, "reason": ...}` | `WEATHER_UNAVAILABLE`. Only the status is logged (`weather_http_400`); the reason text is not logged, because it can echo request coordinates. |
 | HTTP 429 | `WEATHER_UNAVAILABLE`, no retry |
 | HTTP 5xx, timeout or `URLError` | Retry once if at least 6 s remain; otherwise `WEATHER_UNAVAILABLE`, or `TIMEOUT` |
 
@@ -473,7 +473,7 @@ The Lambda timeout is 25 s, under the HTTP API's fixed 30 s.
 
 - `AppError` subclasses map one-to-one to the codes in [05 §6](05-api-specification.md).
 - `RouteInvalid` from the core maps to `UNSUPPORTED_ROUTE` or `UPSTREAM_SCHEMA`.
-- Any other exception becomes 500 `INTERNAL` with a generic message; the stack trace goes to the logs only, never into the response.
+- Any other exception becomes 500 `INTERNAL` with a generic message. The logs get one ERROR line with the exception type and frame locations (`file:line in function`) only: no exception message and no source lines, because either could carry provider text or coordinates. Nothing goes into the response.
 
 ### 7.5 Sequence: live success
 

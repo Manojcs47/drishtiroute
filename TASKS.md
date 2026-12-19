@@ -53,9 +53,9 @@ Under this schedule the "no feature work" cut-off moves to Sun 12:30 IST.
 | ✓ | ID | Task | Est. | Depends on | Exit / tests |
 | --- | --- | --- | --- | --- | --- |
 | [ ] | T-20 | `adapters/location.py` + Stubber contract tests (authored payloads) | 0.75 h | T-03, T-10 | TC-032–035 |
-| [ ] | T-21 | `adapters/weather.py` + contract tests | 0.75 h | T-04, T-12 | TC-036–041 |
-| [ ] | T-22 | `handler.py`, `validation.py`, `config.py`, `errors.py`, `corridors.json`, `request_summary` logging | 1 h | T-14, T-20, T-21 | TC-042–051, TC-080 |
-| [ ] | T-23 | Replay wiring through the handler (network blocked) | 0.25 h | T-15, T-22 | TC-052, TC-053 |
+| [x] | T-21 | `adapters/weather.py` + contract tests | 0.75 h | T-04, T-12 | TC-036–041 |
+| [x] | T-22 | `handler.py`, `validation.py`, `config.py`, `errors.py`, `corridors.json`, `request_summary` logging | 1 h | T-14, T-20, T-21 | TC-042–051, TC-080 |
+| [x] | T-23 | Replay wiring through the handler (network blocked) | 0.25 h | T-15, T-22 | TC-052, TC-053 |
 | [ ] | T-24 | `tools/dev_server.py`; local end-to-end for replay and live | 0.25 h | T-22 | Browser check |
 
 ## M3: vertical slice (Fri 22:00–00:30)
@@ -122,3 +122,7 @@ Under this schedule the "no feature work" cut-off moves to Sun 12:30 IST.
 | 19 Dec, 07:30 | Algorithm constants (`CUTOFF_M`, `MULTIPLIERS`, `MAX_DELAY_H`, `ALGORITHM_VERSION`) and route limits live in `src/core/` so the core never imports `config.py` (which reads the environment); `config.py` will re-export them. `HourlySeries` is defined in `core/timeseries.py` and re-exported from `core/models.py`. | docs/04 §3, CLAUDE.md "core is pure" |
 | 19 Dec, 07:30 | Core validation is strict: `HourlySeries.from_samples` rejects negative, NaN and non-numeric values; the weather adapter must map negatives to missing (null) before building a series (TC-041) | docs/04 §5.3, docs/08 TC-041 |
 | 19 Dec, 07:45 | Build on the AWS **Free account plan** (owner). AWS docs list Amazon Location, Lambda, API Gateway, CloudFormation, CloudWatch Logs, Budgets and IAM as Free Tier supported; Gate A is still the real test. No plan upgrade without the owner's say-so. | docs/06 §4.1 |
+| 19 Dec, 09:15 | T-22 module layout: `runtime.py` (deadline, per-request counters), `response.py` (envelopes, warnings, 3-decimal rounding), `corridors.py` (loader for `corridors.json`, which holds only `delhi_agra` because P1-3 is dropped) and `adapters/types.py` (`RouteFetch`). The handler takes injected providers; the live route provider lazy-imports `adapters/location.py`, which arrives with T-20 after Gate A. `src/web/*` are placeholders until T-30. | docs/04 §3, §7 |
+| 19 Dec, 09:15 | Logging is tighter than docs/04 said: the Open-Meteo 4xx reason text is not logged, and unexpected exceptions log only the type and frame locations (no message, no source lines). Either could echo coordinates. docs/04 §6.2 and §7.4 updated. | CLAUDE.md security rules, FR-027 |
+| 19 Dec, 09:15 | The baseline is whole seconds: a live run uses floor(now), and `planned_start_utc` is truncated. A `WEATHER_MODEL` other than `ecmwf_ifs` raises a config error (500 `INTERNAL`) instead of falling back silently. GET requests log `status: "static"`. | FR-004, FR-027 |
+| 19 Dec, 09:15 | Open-Meteo `NaN`/`Infinity` literals and negative values become missing samples, so the result is `insufficient_data`, not a schema error (TC-041). | docs/04 §6.2 |
