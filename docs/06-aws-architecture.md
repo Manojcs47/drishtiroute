@@ -150,7 +150,11 @@ flowchart LR
 
 ### 4.1 First-time account setup (owner, T-00 and T-02)
 
-1. Confirm billing, credits and Free or Paid plan status. Whether Amazon Location is open on the post-July-2025 Free plan is unverified. If Gate A is denied, upgrade to the Paid plan; credits still apply.
+1. The owner builds on the **Free account plan** (decision of 19 Dec 2026).
+   - AWS's Free Tier supported-services list for "Sign up for AWS (new)" includes Amazon Location Service, Lambda, API Gateway, CloudFormation, CloudWatch Logs, Budgets and IAM (checked 19 Dec 2026). It doesn't say which Location APIs are covered, so Gate A remains the real test.
+   - Free plans can't redeem other promotional credits. The plan ends after 6 months or when its credits run out, whichever comes first.
+   - Amazon Location includes 10,000 Routes (Core) requests a month for 3 months. This project's total call volume is far below that.
+   - If Gate A is denied for plan reasons, stop and ask the owner before upgrading. Upgrading is the owner's decision, and remaining credits carry over.
 2. Enable MFA on root. Create the developer identity (§2.5). Run `aws configure sso --profile drishtiroute-dev` or `aws configure --profile drishtiroute-dev`.
 3. Create the US$5 budget (§2.7).
 4. Check: `aws sts get-caller-identity --profile drishtiroute-dev` should not return the root ARN.
