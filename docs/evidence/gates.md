@@ -96,3 +96,17 @@ The two latencies are single client-side samples from the dev machine; they are 
 **Concurrency (C3).** The account quota is the reduced new-account value of 10. That is below the 102 needed to reserve anything, so `ReservedConcurrency` stays at its default of 0 (docs/06 §3, R-06); the API Gateway throttle is the abuse control.
 
 **Gate C: PASS.**
+
+## T-20 local live end-to-end (19 Dec 2026, about 08:45 IST, n = 1)
+
+`handler.handle` with the default providers (the new `adapters/location.py` and `adapters/weather.py`), run locally as `user/drishtiroute-dev`, body `{"mode": "live", "corridor_id": "delhi_agra", "max_delay_hours": 4}`. Only status fields and the `request_summary` line were printed.
+
+| Item | Observed |
+| --- | --- |
+| HTTP / status | 200 / `no_material_benefit` (reason `BASELINE_NEAR_BEST`), consistent with Gate B (no forecast below 1000 m) |
+| Candidates | 5 |
+| Calls | route 1, weather 1, retries 0 |
+| Timings (local machine, single sample) | route 1093 ms, weather 1135 ms, total 2232 ms |
+| Bins / pricing bucket | 11 / `Core` |
+
+These timings are one local sample, not the T-80 latency measurements.
