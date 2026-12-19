@@ -68,17 +68,19 @@ def _summarise(resp: dict[str, Any]) -> tuple[list[str], bool]:
     return lines, ok
 
 
-def main(argv: list[str]) -> int:
-    corridor_id = argv[1] if len(argv) > 1 else "delhi_agra"
-    corridor = json.loads(CORRIDORS_PATH.read_text())["corridors"][corridor_id]
-    print(f"identity: {boto3.client('sts').get_caller_identity()['Arn'].split(':')[-1]}")
+def load_corridor(corridor_id: str) -> dict[str, Any]:
+    return json.loads(CORRIDORS_PATH.read_text())["corridors"][corridor_id]
+
+
+def calculate_route(corridor: dict[str, Any]) -> dict[str, Any]:
+    """One CalculateRoutes call with the docs/04 §6.1 parameters. The caller must not persist it."""
     client = boto3.client(
         "geo-routes",
         region_name=REGION,
         config=Config(connect_timeout=3, read_timeout=6,
                       retries={"total_max_attempts": 1, "mode": "standard"}),
     )
-    resp = client.calculate_routes(
+    return client.calculate_routes(
         Origin=corridor["origin"],
         Destination=corridor["destination"],
         TravelMode="Car",
@@ -87,6 +89,17 @@ def main(argv: list[str]) -> int:
         MaxAlternatives=0,
         Traffic={"Usage": "IgnoreTrafficData"},
     )
+
+
+def identity_name() -> str:
+    return boto3.client("sts").get_caller_identity()["Arn"].split(":")[-1]
+
+
+def main(argv: list[str]) -> int:
+    corridor_id = argv[1] if len(argv) > 1 else "delhi_agra"
+    corridor = load_corridor(corridor_id)
+    print(f"identity: {identity_name()}")
+    resp = calculate_route(corridor)
     lines, ok = _summarise(resp)
     del resp  # nothing from the provider is kept
     print(f"corridor: {corridor_id}")
