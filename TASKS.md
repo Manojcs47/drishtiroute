@@ -56,13 +56,13 @@ Under this schedule the "no feature work" cut-off moves to Sun 12:30 IST.
 | [x] | T-21 | `adapters/weather.py` + contract tests | 0.75 h | T-04, T-12 | TC-036–041 |
 | [x] | T-22 | `handler.py`, `validation.py`, `config.py`, `errors.py`, `corridors.json`, `request_summary` logging | 1 h | T-14, T-20, T-21 | TC-042–051, TC-080 |
 | [x] | T-23 | Replay wiring through the handler (network blocked) | 0.25 h | T-15, T-22 | TC-052, TC-053 |
-| [ ] | T-24 | `tools/dev_server.py`; local end-to-end for replay and live | 0.25 h | T-22 | Browser check |
+| [x] | T-24 | `tools/dev_server.py`; local end-to-end for replay and live | 0.25 h | T-22 | Browser check |
 
 ## M3: vertical slice (Fri 22:00–00:30)
 
 | ✓ | ID | Task | Est. | Depends on | Exit / tests |
 | --- | --- | --- | --- | --- | --- |
-| [ ] | T-30 | `web/index.html`, `app.css`, `app.js`: form, replay panel, status, cards, table, state machine | 1.25 h | T-24 | TC-057, TC-058 (partial) |
+| [x] | T-30 | `web/index.html`, `app.css`, `app.js`: form, replay panel, status, cards, table, state machine | 1.25 h | T-24 | TC-057, TC-058 (partial) |
 | [ ] | T-31 | `template.yaml`, `samconfig.toml`; deploy; verify; tag | 1.25 h | T-05, T-30 | **Early MVP gate:** TC-061, TC-063 |
 
 ## M4: signature feature (Sat 08:30–12:30)
@@ -126,3 +126,4 @@ Under this schedule the "no feature work" cut-off moves to Sun 12:30 IST.
 | 19 Dec, 07:10 | Logging is tighter than docs/04 said: the Open-Meteo 4xx reason text is not logged, and unexpected exceptions log only the type and frame locations (no message, no source lines). Either could echo coordinates. docs/04 §6.2 and §7.4 updated. | CLAUDE.md security rules, FR-027 |
 | 19 Dec, 07:10 | The baseline is whole seconds: a live run uses floor(now), and `planned_start_utc` is truncated. A `WEATHER_MODEL` other than `ecmwf_ifs` raises a config error (500 `INTERNAL`) instead of falling back silently. GET requests log `status: "static"`. | FR-004, FR-027 |
 | 19 Dec, 07:10 | Open-Meteo `NaN`/`Infinity` literals and negative values become missing samples, so the result is `insufficient_data`, not a schema error (TC-041). | docs/04 §6.2 |
+| 19 Dec, 07:40 | UI "Later" start time rolls over to the next IST day when the chosen HH:MM has already passed, then must be within 12 h; this is what lets a user plan tonight for tomorrow's 06:00 (TC-080). The replay uses the same delay-budget select as the live form. | docs/04 §9.1, §9.5 |
