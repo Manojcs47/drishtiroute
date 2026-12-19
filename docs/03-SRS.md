@@ -56,7 +56,7 @@ See [10-sources-and-assumptions.md](10-sources-and-assumptions.md) (event rules,
 | AC-01 | The deadline is Mon 21 Dec 2026, 00:00 IST, and the internal stop is Sun 20 Dec, 20:00 IST. | Constraint (to be confirmed) |
 | AC-02 | A solo developer has about 34 focused hours; at least 20% is reserved for integration and submission. | Constraint |
 | AC-03 | The AWS account can call `geo-routes:CalculateRoutes` in `ap-south-1`. | **Assumption** (Gate A) |
-| AC-04 | Route `Distance` is in metres and `Duration` in seconds. | **Assumption** (Gate A; not stated in the docs pages read) |
+| AC-04 | Route `Distance` is in metres and `Duration` in seconds. | **Assumption**, consistent with Gate A on 19 Dec 2026 (212.7 km, 2.71 h free-flow; not stated in the docs pages read) |
 | AC-05 | Open-Meteo `ecmwf_ifs` returns hourly visibility in metres, interpolated from native hourly data for the first 90 h. | Verified (docs + probe) |
 | AC-06 | Free Open-Meteo use is non-commercial. Whether a student hackathon counts is not explicitly covered. | Constraint / **Unknown** |
 | AC-07 | AWS Service Terms §82.4 forbid storing or caching Location data, apart from a 30-day exception for HERE/Esri route results. | Constraint |

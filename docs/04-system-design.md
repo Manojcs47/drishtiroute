@@ -378,7 +378,7 @@ Do not request `Tolls`; that moves the call to Premium pricing.
 | `Routes[0].Legs[j].VehicleLegDetails.Summary.Overview.Distance` / `.Duration` | Confirm at Gate A |
 | `PricingBucket` and `Notices` | Logged; route notices are passed on as warnings by code only |
 
-**Units.** Assumed to be metres and seconds (AC-04). Gate A checks that the total for Delhi→Agra is plausible (about 200–260 km and 3–5 h). If not, the adapter is changed before any further work.
+**Units.** Assumed to be metres and seconds (AC-04). Gate A checks that the total for Delhi→Agra is plausible (about 200–260 km and 2–5 h; widened from 3–5 h after Gate A, because `IgnoreTrafficData` gives a free-flow time). If not, the adapter is changed before any further work.
 
 **Error mapping:**
 

@@ -224,6 +224,6 @@ The main risk is public abuse of the endpoint. Mitigations: per-route throttles,
 | Gate | Check | Pass condition |
 | --- | --- | --- |
 | A | `aws sts get-caller-identity` | Non-root identity |
-| A | `boto3.client("geo-routes", region_name="ap-south-1").calculate_routes(...)` via `tools/probe_route.py` | Success. 1 route; legs are `Vehicle`/`Car`; `LineString` populated; totals plausible (about 200–260 km, 3–5 h), which confirms metres and seconds. `PricingBucket` is recorded. |
+| A | `boto3.client("geo-routes", region_name="ap-south-1").calculate_routes(...)` via `tools/probe_route.py` | Success. 1 route; legs are `Vehicle`/`Car`; `LineString` populated; totals plausible (about 200–260 km, 2–5 h), which confirms metres and seconds. The time range was 3–5 h until Gate A (19 Dec 2026): the route is requested without traffic, so a free-flow time below 3 h is expected. `PricingBucket` is recorded. |
 | B | `tools/probe_weather.py` on the real route's bin midpoints | List of N, units `m`, full hourly coverage of the window; min, max and distinct values recorded |
 | C | Hello deploy plus `aws lambda get-account-settings` | Signed-out URL works. Inside Lambda: `boto3.__version__` printed, `"geo-routes" in boto3.session.Session().get_available_services()`, Open-Meteo reachable. Concurrency settings recorded. |
