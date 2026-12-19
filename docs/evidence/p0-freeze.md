@@ -27,7 +27,7 @@ Definition of done for P0 is in docs/07 §12. Every row below points to a test t
 | 057 | UI error states | `tools/check_ui.mjs` (below) | Pass |
 | 058 | Banners; disclaimer; no automatic replay | `tools/check_ui.mjs` (below) | Pass |
 | 060 | Provenance, limitations, attribution | `tools/check_ui.mjs` (below) | Pass |
-| 061 | Signed-out browser on the cloud URL | Owner, 19 Dec 2026 about 10:10 IST: "replay and live work" | Pass |
+| 061 | Signed-out browser on the cloud URL | Owner, reported 19 Dec 2026 between 10:03 and 10:05 IST: "replay and live work" | Pass |
 | 062–064, 079 | Throttle 429; IAM; 7-day logs; budget | `gates.md` T-31 and T-52 | Pass |
 | 066 | Live smoke, local and cloud | `live-smoke.md` | Pass (`no_material_benefit`, forecast clear) |
 | 075 | No HTML-injection sinks; payload renders as text | `tests/unit/test_web_sinks.py`, `security.md` | Pass |
@@ -37,7 +37,7 @@ Definition of done for P0 is in docs/07 §12. Every row below points to a test t
 
 Not P0 at this freeze: TC-067–069 (T-80 evidence), TC-070–073 (P1, dropped 19 Dec), TC-074 (repo audit, T-82).
 
-## UI checklist run (19 Dec 2026, about 10:20 IST)
+## UI checklist run (19 Dec 2026, finished 10:05:57 IST)
 
 `tools/check_ui.mjs` in headless Chrome against `tools/dev_server.py` (`LIVE_ENABLED=false`). For the live scenarios `/analyse` was answered by a response the handler built from **authored stub providers**, or by forced errors, so no provider was called. One run each.
 

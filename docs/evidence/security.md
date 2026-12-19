@@ -16,7 +16,7 @@ Result: all 600 cases passed. No 500 responses, every non-200 body had the docum
 
 `tests/unit/test_web_sinks.py`: `app.js` has no `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval(`, `new Function`, string timers, `style` or `on*` attributes set from JS, `javascript:` URLs, `DOMParser` or `createContextualFragment`. `index.html` has no inline script, `<style>`, `style=` or `on*=` attributes, and loads only `/static/` assets plus the empty `data:,` favicon. `app.css` imports nothing external.
 
-## Browser CSP and XSS check (19 Dec 2026, 09:00 IST)
+## Browser CSP and XSS check (19 Dec 2026, finished before 09:03 IST)
 
 Headless Google Chrome via the DevTools protocol (`tools/check_csp.mjs`) against `tools/dev_server.py` with `LIVE_ENABLED=false`. Each run loads `/` and runs the replay. One run each:
 

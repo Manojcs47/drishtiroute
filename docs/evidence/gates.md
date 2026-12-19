@@ -15,7 +15,7 @@ Only real, measured results are recorded here, with dates.
 
 `'geo-routes' in boto3.session.Session().get_available_services()` printed `True` with boto3 1.45.5.
 
-## T-00 account checks (19 Dec 2026, 08:05–08:15 IST)
+## T-00 account checks (19 Dec 2026, before 08:19 IST)
 
 | Check | Result |
 | --- | --- |
@@ -97,7 +97,7 @@ The two latencies are single client-side samples from the dev machine; they are 
 
 **Gate C: PASS.**
 
-## T-20 local live end-to-end (19 Dec 2026, about 08:45 IST, n = 1)
+## T-20 local live end-to-end (19 Dec 2026, shortly before 08:48 IST, n = 1)
 
 `handler.handle` with the default providers (the new `adapters/location.py` and `adapters/weather.py`), run locally as `user/drishtiroute-dev`, body `{"mode": "live", "corridor_id": "delhi_agra", "max_delay_hours": 4}`. Only status fields and the `request_summary` line were printed.
 
@@ -111,7 +111,7 @@ The two latencies are single client-side samples from the dev machine; they are 
 
 These timings are one local sample, not the T-80 latency measurements.
 
-## T-31 first deploy of `drishtiroute` (19 Dec 2026, 08:52–09:00 IST)
+## T-31 first deploy of `drishtiroute` (19 Dec 2026, deploy 08:52:40–08:56:18 IST, checks before 08:57)
 
 `sam validate --lint`, `sam build`, `sam deploy` (settings from `samconfig.toml`; `--no-confirm-changeset` on the command line) as `user/drishtiroute-dev`. `CREATE_COMPLETE` 08:52:40 → 08:56:18 IST. Package: 37 MB unzipped, `CodeSize` 18,587,283 bytes.
 

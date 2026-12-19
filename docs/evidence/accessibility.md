@@ -2,7 +2,7 @@
 
 Only real, measured results are recorded here, with dates.
 
-## Automated audit (19 Dec 2026, about 09:25 IST)
+## Automated audit (19 Dec 2026, between 09:05 and 09:40 IST; final run just before commit `f3d519e` at 09:40)
 
 `tools/check_a11y.mjs` drives headless Google Chrome through the DevTools protocol against `tools/dev_server.py` (`LIVE_ENABLED=false`). For each configuration it runs the replay, opens every `<details>` and then measures:
 
