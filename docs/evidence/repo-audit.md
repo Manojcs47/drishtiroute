@@ -35,6 +35,15 @@ These are real results. Pass 1 ran before T-81. The card requires pass 2 after T
    - **Decision (owner, 19 Dec 2026, 11:24 IST): keep them.**
 4. **Unpinned dependencies of boto3 in the bundle.** pip resolves them at build time. They are recorded above, and THIRD_PARTY_NOTICES (T-81) should list them.
 
-## Pass 2
+## Pass 2 (19 Dec 2026, 11:27:50 IST, HEAD `80b6dd4`, after T-81)
 
-Not run yet. It runs after T-81 is committed, before the repo is made public.
+| Check | Result |
+| --- | --- |
+| Credential patterns, HEAD | The 3 expected hits from pass 1, plus this file's own description of the grep |
+| Credential patterns, lines added since pass 1 (`4d1d773..HEAD`) | 1 hit: this file's own table row describing the grep |
+| TC-074 grep in `README.md`, `THIRD_PARTY_NOTICES.md` and `docs/02` | 0 hits |
+| Personal data in `README.md` and `THIRD_PARTY_NOTICES.md` (institute, roll number, home path, personal email) | 0 hits. The README names the GitHub handle and links the public API URL |
+| Wording in `README.md` ("safe", "unsafe", "fog detected", accident probability, risk score) | 0 hits |
+| Relative links in `README.md` and `THIRD_PARTY_NOTICES.md` | All targets exist |
+
+Result: clean. The repo is still private. Making it public is the owner's action.
