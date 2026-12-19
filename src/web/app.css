@@ -262,6 +262,8 @@ svg text.on-missing { fill: var(--text-primary); }
 .picker button .p-main { display: block; font-weight: 600; }
 .picker button .p-sub { display: block; font-size: 0.8rem; color: var(--text-secondary); }
 .picker button[aria-pressed="true"] { border: 2px solid var(--accent); background: var(--accent-soft); }
+/* Secondary grey is under 4.5:1 on --accent-soft (4.37 light, 3.85 dark; T-53 audit). */
+.picker button[aria-pressed="true"] .p-sub { color: var(--text-primary); }
 .segments-caption { font-weight: 600; margin: 0.5rem 0 0; }
 
 .table-view { margin-top: 0.75rem; }
