@@ -116,7 +116,7 @@ def test_unknown_scenario_id_rejected_before_any_file_access():
     with pytest.raises(UnknownScenario):
         load_scenario("../handler")
     with pytest.raises(UnknownScenario):
-        load_scenario("archived_fog_2025_12_30")  # P1-1, not enabled
+        load_scenario("archived_fog_2025_12_31")  # look-alike id, not allowlisted
 
 
 def test_label_with_markup_is_kept_verbatim():

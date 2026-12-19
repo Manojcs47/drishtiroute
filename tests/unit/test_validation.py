@@ -153,7 +153,7 @@ def test_v6_mode_combinations(body, field):
         ({"mode": "live", "corridor_id": "delhi_karnal"}, "corridor_id"),
         ({"mode": "live", "corridor_id": 5}, "corridor_id"),
         ({"mode": "live", "corridor_id": ["delhi_agra"]}, "corridor_id"),
-        ({"mode": "replay", "scenario_id": "archived_fog_2025_12_30"}, "scenario_id"),
+        ({"mode": "replay", "scenario_id": "archived_fog_2025_12_31"}, "scenario_id"),
         ({"mode": "replay", "scenario_id": "../handler"}, "scenario_id"),
     ],
 )

@@ -36,6 +36,10 @@ WARNING_TEXT = {
         "Illustrative synthetic data: not real weather, not a real road and not Amazon Location "
         "output."
     ),
+    "ARCHIVED_DATA": (
+        "Archived model output: stitched short-lead forecasts, not observations. The route is "
+        "authored, not Amazon Location output."
+    ),
     "PARTIAL_COVERAGE": ("Some forecast values were missing, so no departure was recommended."),
     "ROUTE_NOTICE": "The route service returned notices: {codes}.",
 }
@@ -169,6 +173,7 @@ def common_warnings(
     model_forecast: bool,
     synthetic: bool,
     live: bool,
+    archived: bool = False,
     model_run_known: bool,
     grid_offset_km: Sequence[float] | None,
     status: str,
@@ -184,6 +189,8 @@ def common_warnings(
         out.append(warning("LARGE_GRID_OFFSET"))
     if synthetic:
         out.append(warning("SYNTHETIC_DATA"))
+    if archived:
+        out.append(warning("ARCHIVED_DATA"))
     if status == "insufficient_data":
         out.append(warning("PARTIAL_COVERAGE"))
     codes = safe_notice_codes(notice_codes)

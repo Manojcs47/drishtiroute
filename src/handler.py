@@ -219,6 +219,7 @@ def _run_replay(
         model_forecast=not synthetic,
         synthetic=synthetic,
         live=False,
+        archived=sc.source == "archived_model",
         model_run_known=False,
         grid_offset_km=None,
         status=analysis.selection.status,

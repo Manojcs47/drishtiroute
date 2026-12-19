@@ -55,6 +55,7 @@
     timeZone: TZ, hour: "2-digit", minute: "2-digit", hour12: false,
   });
   const dateFmt = new Intl.DateTimeFormat("en-IN", { timeZone: TZ, day: "numeric", month: "short" });
+  const fullDateFmt = new Intl.DateTimeFormat("en-IN", { timeZone: TZ, day: "numeric", month: "short", year: "numeric" });
   const dayKeyFmt = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" });
   const one = new Intl.NumberFormat("en-IN", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
@@ -63,6 +64,7 @@
     const t = timeFmt.format(d);
     return dayKeyFmt.format(d) === dayKeyFmt.format(new Date()) ? `${t} IST` : `${t} IST, ${dateFmt.format(d)}`;
   }
+  const fmtTimeFull = (iso) => `${timeFmt.format(new Date(iso))} IST, ${fullDateFmt.format(new Date(iso))}`;
   const fmtNum = (x) => (x === null || x === undefined ? "—" : one.format(x));
   const fmtWait = (k) => (k === 0 ? "Leave now" : `+${k} h`);
 
@@ -733,6 +735,7 @@
     const r = data.route;
     const s = data.selection;
     const live = data.mode === "live";
+    const archived = !live && p.data_kind === "archived_model";
     const kind = live ? "LIVE · model forecast" : p.data_kind === "archived_model" ? "REPLAY · archived model output" : "REPLAY · synthetic";
     const offsets = r.bins.map((b) => b.grid_offset_km).filter((o) => o !== null && o !== undefined);
     const facts = [
@@ -740,12 +743,16 @@
       ...fact("Route", `${r.label} — ${fmtNum(r.distance_m / 1000)} km, about ${fmtNum(r.nominal_duration_s / 3600)} h. ` +
         (r.source === "amazon_location" ? "Source: Amazon Location Service." : "Source: authored synthetic route (not Amazon Location output).")),
       ...fact("Route fetched", p.route_retrieved_utc ? fmtTime(p.route_retrieved_utc) : "Not applicable (replay)"),
-      ...fact("Weather", p.weather_provider === "open-meteo"
-        ? `Open-Meteo forecast, model ${p.weather_model}` : "Fixture values (no weather model)"),
-      ...fact("Weather fetched", p.weather_retrieved_utc ? fmtTime(p.weather_retrieved_utc) : "Not applicable (fixture)"),
+      ...fact("Weather", p.weather_provider === "open-meteo" ? `Open-Meteo forecast, model ${p.weather_model}`
+        : archived ? `Archived model output (${p.weather_model}) from the Open-Meteo Historical Forecast API; not observations`
+        : "Fixture values (no weather model)"),
+      ...(archived
+        ? fact("Weather captured", p.weather_retrieved_utc ? fmtTimeFull(p.weather_retrieved_utc) : "Unknown")
+        : fact("Weather fetched", p.weather_retrieved_utc ? fmtTime(p.weather_retrieved_utc) : "Not applicable (fixture)")),
       ...fact("Model run time", p.model_run_utc ? fmtTime(p.model_run_utc) : "Run time unavailable"),
       ...fact("Segments", `${r.bin_count} equal-distance segments of about ${fmtNum(r.distance_m / 1000 / r.bin_count)} km` +
-        (offsets.length ? `; largest distance to a model grid point ${fmtNum(Math.max(...offsets))} km.` : "; no model grid (fixture).")),
+        (offsets.length ? `; largest distance to a model grid point ${fmtNum(Math.max(...offsets))} km.`
+          : archived ? "; model grid distances are in the scenario notes." : "; no model grid (fixture).")),
       ...fact("Baseline departure", fmtTime(data.baseline_departure_utc)),
       ...fact("Travel-time scenarios", s.timing_multipliers.map((x) => `${x.toFixed(1)}×`).join(", ")),
       ...fact("Penalty", `Linear below ${s.penalty_cutoff_m.toLocaleString("en-IN")} m: a km at 0 m counts as 1 equivalent km, ` +

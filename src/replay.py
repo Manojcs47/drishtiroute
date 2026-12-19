@@ -17,7 +17,7 @@ from core.route import RouteInvalid, normalize_route, sample_route
 from core.timeseries import HourlySeries, SeriesInvalid
 
 FIXTURE_DIR = Path(__file__).resolve().parent / "fixtures"
-SCENARIO_ALLOWLIST = frozenset({"morning_fog_v1"})
+SCENARIO_ALLOWLIST = frozenset({"morning_fog_v1", "archived_fog_2025_12_30"})
 SCHEMA_VERSION = 1
 SOURCES = frozenset({"synthetic", "archived_model"})
 ARCHIVED_MODEL = "ecmwf_ifs"

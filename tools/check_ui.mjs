@@ -1,4 +1,4 @@
-// Dev-only UI checklist runner (T-61: TC-055, TC-057, TC-058, TC-060, TC-080 UI part).
+// Dev-only UI checklist runner (T-61: TC-055, TC-057, TC-058, TC-060, TC-080 UI part; T-70: archived replay).
 // No dependencies; Node 22+. Same setup as tools/check_csp.mjs:
 //   LIVE_ENABLED=false DEV_SERVER_PORT=8765 .venv/bin/python tools/dev_server.py &
 //   google-chrome --headless=new --remote-debugging-port=9333 --user-data-dir=/tmp/ui-profile about:blank &
@@ -43,9 +43,10 @@ const STATE = `JSON.stringify({
   disclaimerVisible: document.getElementById('disclaimer').checkVisibility(),
 })`;
 
-async function replay() {
+async function replay(scenarioId = null) {
   const { ws, send, evaluate } = await tab();
   await send("Page.navigate", { url: BASE + "/" }); await sleep(1000);
+  if (scenarioId) await evaluate(`document.getElementById('scenario').value = ${JSON.stringify(scenarioId)}`);
   await evaluate("document.getElementById('run-replay').click()"); await sleep(1500);
   await evaluate("document.querySelectorAll('details').forEach((d) => (d.open = true))");
   const out = JSON.parse(await evaluate(`JSON.stringify({
@@ -61,6 +62,8 @@ async function replay() {
     attribution: [...document.querySelectorAll('#attribution-list a')].map((a) => a.textContent + ' -> ' + a.href),
     footerLinks: [...document.querySelectorAll('footer a')].map((a) => a.href),
     limitationsItems: document.querySelectorAll('#limitations li').length,
+    warnings: [...document.querySelectorAll('#warnings-list li')].map((li) => li.textContent),
+    scenarioOptions: [...document.querySelectorAll('#scenario option')].map((o) => o.value + ': ' + o.textContent),
   })`));
   ws.close(); return out;
 }
@@ -113,7 +116,7 @@ async function liveFailure(kind) {
   ws.close(); return out;
 }
 
-const results = { replay: await replay(), liveAcrossMidnight: await liveStubAcrossMidnight(), failures: [] };
+const results = { replay: await replay(), replayArchived: await replay("archived_fog_2025_12_30"), liveAcrossMidnight: await liveStubAcrossMidnight(), failures: [] };
 for (const k of ["429", "503", "offline", "after-replay", "hang"]) results.failures.push(await liveFailure(k));
 console.log(JSON.stringify(results, null, 1));
 process.exit(0);
