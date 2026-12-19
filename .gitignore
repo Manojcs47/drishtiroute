@@ -19,3 +19,6 @@ tools/out/
 
 # OS
 .DS_Store
+
+# Input research kept local by owner decision (19 Dec 2026)
+RESEARCH.md

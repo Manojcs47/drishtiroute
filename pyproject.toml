@@ -1,0 +1,22 @@
+[project]
+name = "drishtiroute"
+version = "0.1.0"
+description = "Compare departure times for a preset north-Indian intercity drive by modelled low-visibility burden."
+requires-python = ">=3.14"
+license = "MIT"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+markers = ["live: calls real AWS and Open-Meteo (opt-in: pytest -m live)"]
+addopts = "-q -m 'not live'"
+
+[tool.coverage.run]
+source = ["src/core"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
