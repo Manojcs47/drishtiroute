@@ -105,7 +105,7 @@ Under this schedule the "no feature work" cut-off moves to Sun 12:30 IST.
 | ✓ | ID | Task | Est. | Depends on | Exit / tests |
 | --- | --- | --- | --- | --- | --- |
 | [x] | T-80 | Evidence: live smoke records, 3 cold + 10 warm latency, baseline comparisons, 1.1× sensitivity | 1.25 h | T-61 | TC-066–069 in `docs/evidence/` |
-| [ ] | T-82 | Repo audit (secrets, AWS data, pins). Re-run the grep after T-81, then make the repo public. | 0.5 h | T-80 | TC-074, 076 |
+| [~] | T-82 | Repo audit (secrets, AWS data, pins). Re-run the grep after T-81, then make the repo public. | 0.5 h | T-80 | TC-074, 076 |
 | [ ] | T-81 | README (measured results with n, limitations, costs, attributions, AI-tool disclosure), THIRD_PARTY_NOTICES, docs updates | 2.5 h | T-80 | Docs match the behaviour |
 | [ ] | T-83 | Video ≤ 3 min showing AWS (owner) and the write-up (owner) | 3 h | T-81 | Unlisted/public, checked signed-out |
 | [ ] | T-84 | Submit the form; check every link signed-out; keep the confirmation | 1 h | T-83 | **Submitted before Sun 20:00 IST** |
