@@ -32,6 +32,7 @@ These are real results. Pass 1 ran before T-81. The card requires pass 2 after T
    - `gates.md` and `live-smoke.md` record a total route distance (212.7 km), a no-traffic duration (2.71 h) and a vertex count (2260).
    - No geometry, coordinates or per-leg data are committed.
    - docs/06 says "commit nothing". These rounded figures are measurement records that the README's limitations need (for example, that the no-traffic duration is optimistic). The owner decides whether they stay.
+   - **Decision (owner, 19 Dec 2026, 11:24 IST): keep them.**
 4. **Unpinned dependencies of boto3 in the bundle.** pip resolves them at build time. They are recorded above, and THIRD_PARTY_NOTICES (T-81) should list them.
 
 ## Pass 2
