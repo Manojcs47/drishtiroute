@@ -63,7 +63,7 @@ Under this schedule the "no feature work" cut-off moves to Sun 12:30 IST.
 | ✓ | ID | Task | Est. | Depends on | Exit / tests |
 | --- | --- | --- | --- | --- | --- |
 | [x] | T-30 | `web/index.html`, `app.css`, `app.js`: form, replay panel, status, cards, table, state machine | 1.25 h | T-24 | TC-057, TC-058 (partial) |
-| [~] | T-31 | `template.yaml`, `samconfig.toml`; deploy; verify; tag (deployed and verified by curl; owner's signed-out browser check open) | 1.25 h | T-05, T-30 | **Early MVP gate:** TC-061, TC-063 |
+| [x] | T-31 | `template.yaml`, `samconfig.toml`; deploy; verify; tag (owner's signed-out browser check passed 19 Dec) | 1.25 h | T-05, T-30 | **Early MVP gate:** TC-061, TC-063 |
 
 ## M4: signature feature (Sat 08:30–12:30)
 
@@ -87,7 +87,7 @@ Under this schedule the "no feature work" cut-off moves to Sun 12:30 IST.
 | ✓ | ID | Task | Est. | Depends on | Exit / tests |
 | --- | --- | --- | --- | --- | --- |
 | [x] | T-60 | API structure tests, live smoke (local + cloud), coverage ≥ 90% for core | 1.75 h | M5 | TC-044–046, 066, 078, 080 |
-| [ ] | T-61 | P0 freeze checklist; signed-out check; tag `p0-freeze`; deploy | 0.75 h | T-60 | All P0 TCs green |
+| [x] | T-61 | P0 freeze checklist; signed-out check; tag `p0-freeze`; deploy | 0.75 h | T-60 | All P0 TCs green |
 
 ## M7: P1, strict order, hard stop Sat 23:30
 
@@ -132,3 +132,4 @@ Under this schedule the "no feature work" cut-off moves to Sun 12:30 IST.
 | 19 Dec, 08:45 | T-20 location adapter: botocore's `total_max_attempts` counts the first attempt (checked in a contract test with a `before-send` hook: 1 → one send, 2 → two), so the client makes no automatic retries and the adapter's one manual retry is the only one. A non-`Vehicle` leg raises `UNSUPPORTED_ROUTE` in the adapter itself, because ferry and pedestrian legs carry other detail blocks; the core check stays as a second line. Leg distances must sum to within 1% of `Routes[0].Summary.Distance`, else `UPSTREAM_SCHEMA`. Notice codes are collected from the route and its legs. One client per region is cached per execution environment. | docs/04 §5.1, §6.1 |
 | 19 Dec, 09:00 | T-31: the template sets no `ROUTES_REGION` variable. `config.py` already reads the routes region from `AWS_REGION`, which Lambda sets to the deploy region, so the extra variable would never be read. SAM accepted `ThrottlingRateLimit` in `RouteSettings`, so the `update-stage` fallback is not needed. | docs/06 §2.1, §2.2 |
 | 19 Dec, 09:15 | T-50 timing bound: a route retry starts only with ≥ 8 s left, and one attempt lasts at most connect 3 s + read 6 s, so the worst route path can overrun the 18 s deadline by at most 1 s, which meets the "deadline + 1 s" acceptance with no slack. Weather attempts use min(5 s, remaining − 1 s) and never overrun. Both bounds are now pinned by tests (`tests/integration/test_failures.py`), and the scenarios run the real adapters on a simulated clock. No timeout values changed. | docs/04 §6.1, §6.2; docs/07 T-50 |
+| 19 Dec, 10:25 | **P0 freeze.** Every P0 test case is mapped to a passing test or dated evidence in `docs/evidence/p0-freeze.md`. The manual UI checklists (TC-055, 057, 058, 060 and the TC-080 UI part) were run in headless Chrome with `tools/check_ui.mjs`, using authored stub responses and forced errors, so no provider was called. TC-061 was the owner's signed-out browser check. Tag `p0-freeze`. From here on only blockers are fixed; P1 stays dropped, and the next work is T-80, T-82 and T-81. | docs/07 §12, T-61 |
