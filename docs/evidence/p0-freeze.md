@@ -35,7 +35,7 @@ Definition of done for P0 is in docs/07 §12. Every row below points to a test t
 | 078 | Core coverage ≥ 90% | `live-smoke.md` | Pass: 99% |
 | 080 | IST offset across midnight | `tests/unit/test_validation.py`, `tests/integration/test_handler.py`; UI below | Pass |
 
-Not P0 at this freeze: TC-067–069 (T-80 evidence), TC-070–073 (P1, dropped 19 Dec), TC-074 (repo audit, T-82).
+Not P0 at this freeze: TC-067–069 (T-80 evidence), TC-070–073 (P1, dropped 19 Dec; P1-1 / TC-070 reinstated after the freeze, see `archived-replay.md`), TC-074 (repo audit, T-82).
 
 ## UI checklist run (19 Dec 2026, finished 10:05:57 IST)
 

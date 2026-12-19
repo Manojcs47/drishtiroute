@@ -676,7 +676,7 @@ Each card lists: **Objective · Duration · Dependencies · Files · Instruction
 
 - **Duration:** 1.5 h.
 - **Dependencies:** T-61.
-- **Files:** `tools/capture_archived_fixture.py`, `src/fixtures/archived_fog_2025_12_30.json`, `tests/integration/test_replay.py`.
+- **Files:** `tools/capture_archived_fixture.py`, `src/fixtures/archived_fog_2025_12_30.json`, `tests/integration/test_archived_replay.py`.
 - **Instructions:** Follow [04 §8.3](04-system-design.md): one Historical Forecast API request; labels and attribution; add to the allowlists.
 - **Requirements:** FR-028.
 - **Tests:** TC-070.

@@ -91,11 +91,11 @@ Under this schedule the "no feature work" cut-off moves to Sun 12:30 IST.
 
 ## M7: P1, strict order, hard stop Sat 23:30
 
-**Dropped on 19 Dec 2026** under cut rule 1 (docs/07 §11): the Friday-night MVP gate was missed because work started Saturday 06:35 IST.
+**Dropped on 19 Dec 2026** under cut rule 1 (docs/07 §11): the Friday-night MVP gate was missed because work started Saturday 06:35 IST. **P1-1 (T-70) reinstated by the owner on 19 Dec, after `p0-freeze` and T-80**; T-71…T-73 stay dropped.
 
 | ✓ | ID | Task | Est. | Depends on | Exit / tests |
 | --- | --- | --- | --- | --- | --- |
-| [-] | T-70 | P1-1 archived fog-night replay (capture tool + fixture + labels) | 1.5 h | T-61 | TC-070 (drop if not green by 22:15) |
+| [x] | T-70 | P1-1 archived fog-night replay (capture tool + fixture + labels) | 1.5 h | T-61 | TC-070 (drop if not green by 22:15) |
 | [-] | T-71 | P1-2 model run time from metadata (best-effort) | 0.5 h | T-61 | TC-071 |
 | [-] | T-72 | P1-3 enable `delhi_karnal` after a live smoke pass | 0.25 h | T-61 | TC-072 |
 | [-] | T-73 | P1-4 `tools/measure_latency.py` + saved Logs Insights queries | 0.5 h | T-61 | TC-067, 073 |
@@ -134,3 +134,4 @@ Under this schedule the "no feature work" cut-off moves to Sun 12:30 IST.
 | 19 Dec, 09:05 | T-50 timing bound: a route retry starts only with ≥ 8 s left, and one attempt lasts at most connect 3 s + read 6 s, so the worst route path can overrun the 18 s deadline by at most 1 s, which meets the "deadline + 1 s" acceptance with no slack. Weather attempts use min(5 s, remaining − 1 s) and never overrun. Both bounds are now pinned by tests (`tests/integration/test_failures.py`), and the scenarios run the real adapters on a simulated clock. No timeout values changed. | docs/04 §6.1, §6.2; docs/07 T-50 |
 | 19 Dec, 10:07 | **P0 freeze.** Every P0 test case is mapped to a passing test or dated evidence in `docs/evidence/p0-freeze.md`. The manual UI checklists (TC-055, 057, 058, 060 and the TC-080 UI part) were run in headless Chrome with `tools/check_ui.mjs`, using authored stub responses and forced errors, so no provider was called. TC-061 was the owner's signed-out browser check. Tag `p0-freeze`. From here on only blockers are fixed; P1 stays dropped, and the next work is T-80, T-82 and T-81. | docs/07 §12, T-61 |
 | 19 Dec, 10:24 | T-80: TC-067 names `tools/measure_latency.py`, which was part of the dropped P1-4. A minimal version was written because T-80 itself needs the measurement; the saved Logs Insights queries from P1-4 stay dropped. Cold starts are forced by changing the function description, which is cleared afterwards; drift detection then reported `IN_SYNC`. Latency, the fixture comparisons and three live runs are in `docs/evidence/evaluation.md` and `live-smoke.md`. Every live run today was `no_material_benefit` (forecast clear on the route). | docs/07 T-80, T-73 |
+| 19 Dec, 10:33 | P1-1 (T-70) reinstated by the owner after the freeze, in P1 order. One Historical Forecast API capture (10:26 IST) wrote `archived_fog_2025_12_30`; it is allowlisted, emits `ARCHIVED_DATA`, and the provenance panel names the archived model and capture date instead of "fixture values". TC-070 green. No threshold, ε or multiplier changed. T-71…T-73 stay dropped. | docs/04 §8.3, docs/evidence/archived-replay.md |

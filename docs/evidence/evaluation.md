@@ -37,7 +37,22 @@ Live breakdown from `request_summary`:
 | 2 | `comparison_available` | d+2 | 36.0 / 27.0 | 72.0 / 72.0 | d+2 | 36.0 / 27.0 |
 | 3–6 | `comparison_available` | d+3 | 0.0 / 0.0 | 72.0 / 72.0 | d+3 | 0.0 / 0.0 |
 
-On this fixture the worst-case rule and the nominal-only rule pick the same departure for every budget, so it does not separate the two rules. Unit test TC-027 (`tests/unit/test_selection.py`) covers an authored case where they differ. No archived real-model fixture exists (P1-1 was dropped), so this comparison covers synthetic data only.
+On this fixture the worst-case rule and the nominal-only rule pick the same departure for every budget, so it does not separate the two rules. Unit test TC-027 (`tests/unit/test_selection.py`) covers an authored case where they differ.
+
+**Archived fixture (run 19 Dec 2026, 10:33 IST, after P1-1 was reinstated).** `tools/evaluate_fixtures.py` on `archived_fog_2025_12_30`: archived ECMWF IFS model output (not observations) along an authored 191.4 km corridor, 164 min, 10 bins, ε = 3.8 equivalent km.
+
+| B | Status | Selected | Selected worst / nominal | d0 worst / nominal | Nominal-only pick | Its worst / nominal |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `no_material_benefit` | d+0 | 178.6 / 178.6 | 178.6 / 178.6 | d+1 | 177.9 / 177.6 |
+| 2 | `no_material_benefit` | d+0 | 178.6 / 178.6 | 178.6 / 178.6 | d+2 | 176.3 / 160.4 |
+| 3 | `comparison_available` | d+3 | 43.1 / 16.6 | 178.6 / 178.6 | d+3 | 43.1 / 16.6 |
+| 4–6 | `comparison_available` | d+4 | 0.0 / 0.0 | 178.6 / 178.6 | d+4 | 0.0 / 0.0 |
+
+Here the two rules differ at B = 1 and B = 2:
+- At B = 2, the nominal-only rule would pick d+2 because its nominal burden is 18.3 equivalent km lower.
+- Its worst case (176.3) is only 2.3 below the baseline's 178.6, which is inside ε = 3.8, so the worst-case rule abstains with `BASELINE_NEAR_BEST`.
+
+The fog lifts while the d+2 trip would still be on the road. At the 0.8× multiplier the trip finishes earlier and spends more time in the fog (worst 176.3). At 1.2× it runs later and spends less (min 122.8). The 1.0× value alone hides that spread. This is one night on one authored route; it is not a general accuracy claim.
 
 ## TC-068 off-grid 1.1× sensitivity (informational)
 
@@ -50,6 +65,14 @@ Each fixture candidate was re-evaluated at a 1.1× travel-time multiplier with t
 | 3–6 | 0.0 (d+3) | 72.0 | yes |
 
 The selection holds at 1.1× for every budget where a later departure was chosen.
+
+Archived fixture (`archived_fog_2025_12_30`), same method:
+
+| B | Selected @ 1.1× | d0 @ 1.1× | Selected still lower than d0 at 1.1×? |
+| --- | --- | --- | --- |
+| 1–2 | 178.6 (d+0) | 178.6 | equal (the baseline is selected) |
+| 3 | 16.5 (d+3) | 178.6 | yes |
+| 4–6 | 0.0 (d+4) | 178.6 | yes |
 
 ## Live runs
 
