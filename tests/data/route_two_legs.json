@@ -1,0 +1,42 @@
+{
+ "_provenance": "AUTHORED test data shaped like an Amazon Location Routes V2 CalculateRoutes response (paths confirmed at Gate A, 19 Dec 2026). Made-up coordinates and totals. Not captured provider output.",
+ "response": {
+  "LegGeometryFormat": "Simple",
+  "PricingBucket": "Core",
+  "Notices": [],
+  "Routes": [
+   {
+    "MajorRoadLabels": [],
+    "Summary": {"Distance": 220000, "Duration": 14400},
+    "Legs": [
+     {
+      "Type": "Vehicle",
+      "TravelMode": "Car",
+      "Geometry": {"LineString": [[77.21, 28.61], [77.40, 28.30], [77.55, 27.95]]},
+      "VehicleLegDetails": {
+       "Arrival": {"Place": {"Position": [77.55, 27.95]}},
+       "Departure": {"Place": {"Position": [77.21, 28.61]}},
+       "AfterTravelSteps": [], "Incidents": [], "Notices": [], "PassThroughWaypoints": [],
+       "Spans": [], "Tolls": [], "TollSystems": [], "TravelSteps": [], "TruckRoadTypes": ["1"],
+       "Zones": [],
+       "Summary": {"Overview": {"Distance": 110000, "Duration": 7200, "BestCaseDuration": 7000}}
+      }
+     },
+     {
+      "Type": "Vehicle",
+      "TravelMode": "Car",
+      "Geometry": {"LineString": [[77.55, 27.95], [77.70, 27.60], [78.00, 27.18]]},
+      "VehicleLegDetails": {
+       "Arrival": {"Place": {"Position": [78.00, 27.18]}},
+       "Departure": {"Place": {"Position": [77.55, 27.95]}},
+       "AfterTravelSteps": [], "Incidents": [], "Notices": [], "PassThroughWaypoints": [],
+       "Spans": [], "Tolls": [], "TollSystems": [], "TravelSteps": [], "TruckRoadTypes": ["1"],
+       "Zones": [],
+       "Summary": {"Overview": {"Distance": 110000, "Duration": 7200, "BestCaseDuration": 7000}}
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

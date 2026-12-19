@@ -59,7 +59,7 @@ type WeatherProvider = Callable[..., WeatherSnapshot]
 def _default_route(
     corridor: Corridor, region: str, deadline: Deadline, stats: RequestStats
 ) -> RouteFetch:
-    from adapters.location import calculate_route  # T-20; imported lazily
+    from adapters.location import calculate_route  # lazy: replay never loads boto3
 
     return calculate_route(corridor.origin, corridor.destination, region, deadline, stats)
 
