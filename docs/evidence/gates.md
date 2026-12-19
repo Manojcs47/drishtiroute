@@ -135,7 +135,7 @@ Checks from docs/06 §4.3, run with unauthenticated `curl` from the dev machine 
 
 TC-061 (signed-out **browser**, desktop and 360 px) is the owner's manual check and is still open.
 
-## T-52 cloud controls (19 Dec 2026, 09:40–09:50 IST)
+## T-52 cloud controls (19 Dec 2026, 09:40–09:43 IST)
 
 Built from `de7baa9` (includes the T-53 contrast fix) and deployed twice: with the kill switch on, then restored. Tag `deploy-20261219-0942`.
 
@@ -144,7 +144,7 @@ Built from `de7baa9` (includes the T-53 contrast fix) and deployed twice: with t
 | TC-065 kill switch | `sam deploy --parameter-overrides LiveEnabled=false ReservedConcurrency=0` (09:40:44 → 09:42:07 IST); env read back `LIVE_ENABLED=false` | Live POST: **503 `LIVE_DISABLED`**, `retryable: false`, mode `live`. Replay POST: 200. |
 | TC-065 restore | `sam deploy` with `samconfig.toml` (09:42:23 → 09:42:53 IST); env read back `LIVE_ENABLED=true` | Live POST: 200 `no_material_benefit`, 1 route call, 1 weather call, 3641 ms, cold start, `Core` |
 | TC-062 throttle | 10 parallel replay POSTs to `/analyse` (n = 1 burst) and 1 more straight after | **5 × 200, 5 × 429**, then the follow-up also 429. Body `{"message":"Too Many Requests"}`, `content-type: application/json`. The UI takes its 429 branch for this body ("Too many requests", retryable), since the body has no `status` field. |
-| TC-062 throttled requests never reach Lambda | `request_summary` lines since 09:40 IST | 9 lines: 6 replay 200 (5 burst + 1 kill-switch check), 1 live 503, 1 live 200, 1 static. No line for any 429. |
+| TC-062 throttled requests never reach Lambda | `request_summary` lines from 09:40 to 09:43 IST | 9 lines: 6 replay 200 (5 burst + 1 kill-switch check), 1 live 503, 1 live 200, 1 static. No line for any 429. |
 | TC-063 IAM | Function role read back | Managed `AWSLambdaBasicExecutionRole` plus one inline statement: Allow `geo-routes:CalculateRoutes` on `arn:aws:geo-routes:ap-south-1::provider/default`. Nothing else. |
 | TC-064 logs | Log group and contents | `/aws/lambda/drishtiroute-api`, retention **7 days**. Application output is only `request_summary` JSON lines (keys: type, request_id, mode, id, max_delay_hours, status, error_code, http_status, route/weather calls, retries, timings, cold_start, bin_count, pricing_bucket); no bodies, coordinates, provider payloads, IPs or headers. |
 | TC-079 budget | `describe-budgets` | `drishtiroute-monthly-5usd`, 5 USD monthly; actual spend so far 0.0 USD |
