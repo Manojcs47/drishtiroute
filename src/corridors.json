@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "corridors": {
+    "delhi_agra": {
+      "label": "Delhi → Agra",
+      "origin": [77.2090, 28.6139],
+      "destination": [78.0081, 27.1767]
+    }
+  }
+}
