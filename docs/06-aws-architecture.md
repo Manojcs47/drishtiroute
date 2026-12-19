@@ -30,8 +30,8 @@ flowchart LR
 | --- | --- |
 | Responsibility | All server compute: routing, validation, static files, both adapters, the optimizer, replay and logging |
 | Why | Pay-per-request, no server to run, and enough for about 3 s of work per request |
-| Configuration | Name `drishtiroute-api`; runtime `python3.14` (supported, deprecation Jun 2029); handler `handler.lambda_handler`; `CodeUri: src/`; x86_64; 512 MB; timeout 25 s; env `LIVE_ENABLED`, `WEATHER_MODEL=ecmwf_ifs`, `ROUTES_REGION=${AWS::Region}`; `LoggingConfig: {LogFormat: Text, LogGroup: !Ref ApiLogGroup}`; `ReservedConcurrentExecutions` only when the `ReservedConcurrency` parameter is above 0 |
-| Packaging | `sam build` installs `src/requirements.txt` (pinned `boto3` and `botocore`, bundled as AWS recommends). Pure Python, so no container build is needed. Expect a package of roughly 15–25 MB zipped (to be measured at T-31). |
+| Configuration | Name `drishtiroute-api`; runtime `python3.14` (supported, deprecation Jun 2029); handler `handler.lambda_handler`; `CodeUri: src/`; x86_64; 512 MB; timeout 25 s; env `LIVE_ENABLED`, `WEATHER_MODEL=ecmwf_ifs` (the routes region is read from `AWS_REGION`, which Lambda sets to the deploy region, so no `ROUTES_REGION` variable is set); `LoggingConfig: {LogFormat: Text, LogGroup: !Ref ApiLogGroup}`; `ReservedConcurrentExecutions` only when the `ReservedConcurrency` parameter is above 0 |
+| Packaging | `sam build` installs `src/requirements.txt` (pinned `boto3` and `botocore`, bundled as AWS recommends). Pure Python, so no container build is needed. Measured at T-31 (19 Dec 2026): 37 MB unzipped, `CodeSize` 18,587,283 bytes (about 18.6 MB zipped). |
 | Region | Available in ap-south-1 |
 | Permissions | See §2.5 |
 | Networking | **No VPC.** Default managed networking gives outbound HTTPS to Amazon Location and Open-Meteo. |
@@ -55,7 +55,7 @@ flowchart LR
 | Failure scenarios | 429 when throttled; 500 or 503 if Lambda fails. The UI handles non-JSON bodies (FR-023). |
 | Local alternative | `tools/dev_server.py` emulating payload 2.0 events |
 | Cleanup | Removed by `sam delete` |
-| Verify at T-31 | SAM accepts `ThrottlingRateLimit` in `RouteSettings`. The SAM docs page shows only `ThrottlingBurstLimit` in its example. Read the values back with `aws apigatewayv2 get-stages --api-id <id>`. If SAM rejects the property, set it after deploy with `aws apigatewayv2 update-stage --route-settings` and record the fallback. |
+| Verify at T-31 | **Verified 19 Dec 2026:** SAM accepted `ThrottlingRateLimit` in `RouteSettings`; `get-stages` read back 5/10 default and 1/3 for `POST /analyse`. Original note: SAM accepts `ThrottlingRateLimit` in `RouteSettings`. The SAM docs page shows only `ThrottlingBurstLimit` in its example. Read the values back with `aws apigatewayv2 get-stages --api-id <id>`. If SAM rejects the property, set it after deploy with `aws apigatewayv2 update-stage --route-settings` and record the fallback. |
 
 ### 2.3 Amazon Location Service: Routes V2 (`geo-routes`)
 

@@ -110,3 +110,27 @@ The two latencies are single client-side samples from the dev machine; they are 
 | Bins / pricing bucket | 11 / `Core` |
 
 These timings are one local sample, not the T-80 latency measurements.
+
+## T-31 first deploy of `drishtiroute` (19 Dec 2026, 08:52–09:00 IST)
+
+`sam validate --lint`, `sam build`, `sam deploy` (settings from `samconfig.toml`; `--no-confirm-changeset` on the command line) as `user/drishtiroute-dev`. `CREATE_COMPLETE` 08:52:40 → 08:56:18 IST. Package: 37 MB unzipped, `CodeSize` 18,587,283 bytes.
+
+Checks from docs/06 §4.3, run with unauthenticated `curl` from the dev machine (single samples):
+
+| Check | Result |
+| --- | --- |
+| `GET /` | 200, `text/html; charset=utf-8`, CSP, `nosniff`, `no-referrer`, `no-store` |
+| `GET /static/app.js`, `/static/app.css` | 200 with the right content types |
+| `GET /static/../handler.py` | 404 |
+| Replay `morning_fog_v1`, delay 4 | 200 `comparison_available`, selected `d+3`, route provider `fixture`; 0.26 s client-side |
+| Live `delhi_agra`, delay 4 | 200 `no_material_benefit` (`BASELINE_NEAR_BEST`), 5 candidates; 3.89 s client-side; summary: route 3054 ms, weather 587 ms, total 3679 ms, 1 route call, 1 weather call, 11 bins, `Core` |
+| Coordinate keys in the live body | none found |
+| Stage throttles (`get-stages`) | `$default` auto-deploy; default 5 rps / burst 10; `POST /analyse` 1 rps / burst 3 |
+| Routes | `GET /`, `GET /static/{file}`, `POST /analyse` |
+| Function | `python3.14`, x86_64, 512 MB, 25 s, `handler.lambda_handler`, no VPC, env `LIVE_ENABLED=true`, `WEATHER_MODEL=ecmwf_ifs`, log group `/aws/lambda/drishtiroute-api` |
+| Reserved concurrency | none (parameter 0; account quota 10, see Gate C) |
+| IAM (TC-063) | Managed `AWSLambdaBasicExecutionRole` plus one inline statement: Allow `geo-routes:CalculateRoutes` on `arn:aws:geo-routes:ap-south-1::provider/default`. Nothing else. |
+| Log group (part of TC-064) | `/aws/lambda/drishtiroute-api`, retention 7 days; one `request_summary` line per request, no bodies, coordinates or payloads |
+| Cold start | `Init Duration` 200.84 ms on the first (static) request (n = 1) |
+
+TC-061 (signed-out **browser**, desktop and 360 px) is the owner's manual check and is still open.
