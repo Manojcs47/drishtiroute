@@ -86,7 +86,7 @@ Under this schedule the "no feature work" cut-off moves to Sun 12:30 IST.
 
 | ✓ | ID | Task | Est. | Depends on | Exit / tests |
 | --- | --- | --- | --- | --- | --- |
-| [ ] | T-60 | API structure tests, live smoke (local + cloud), coverage ≥ 90% for core | 1.75 h | M5 | TC-044–046, 066, 078, 080 |
+| [x] | T-60 | API structure tests, live smoke (local + cloud), coverage ≥ 90% for core | 1.75 h | M5 | TC-044–046, 066, 078, 080 |
 | [ ] | T-61 | P0 freeze checklist; signed-out check; tag `p0-freeze`; deploy | 0.75 h | T-60 | All P0 TCs green |
 
 ## M7: P1, strict order, hard stop Sat 23:30
