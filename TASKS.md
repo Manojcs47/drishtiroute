@@ -10,13 +10,29 @@ Full task cards are in [docs/07-implementation-roadmap.md §9](docs/07-implement
 - No feature work after Sun 11:30 IST.
 - Internal stop: Sun 20 Dec, 20:00 IST.
 
+**Revised schedule (19 Dec 2026, start slipped to Sat 06:35 IST).** The milestone headings below keep their original windows; this table supersedes them.
+
+| Window (IST) | Work |
+| --- | --- |
+| Sat 07:00–09:00 | M0 gates (owner sorts out AWS in parallel) and the start of M1 |
+| Sat 09:00–12:30 | M1 core and oracle tests |
+| Sat 13:00–16:00 | M2 backend |
+| Sat 16:30–19:00 | M3 vertical slice and deploy (early MVP gate) |
+| Sat 19:30–23:30 | M4 Fog Exposure Frontier |
+| Sun 07:30–12:30 | M5 hardening, M6 validation, tag `p0-freeze` |
+| Sun 12:30–14:30 | Evidence (T-80), repo audit (T-82), README (T-81) |
+| Sun 14:30–18:00 | Video, write-up, submission (T-83, T-84) |
+| Sun 18:00–20:00 | Buffer only |
+
+Under this schedule the "no feature work" cut-off moves to Sun 12:30 IST.
+
 ## M0: dependency gates (Fri 11:30–13:45 IST)
 
 | ✓ | ID | Task | Est. | Depends on | Exit / tests |
 | --- | --- | --- | --- | --- | --- |
-| [ ] | T-00 | Admin (owner): student verification, deadline instant, AWS plan/credits, root MFA, dev identity, US$5 budget | 0.25–0.5 h | — | Every item answered or escalated; TC-079 |
-| [ ] | T-01 | `git init -b main`, skeleton, `.gitignore`, LICENSE, first commit (docs, CLAUDE.md, TASKS.md), private GitHub remote | 0.25 h | — | First commit is after 17 Dec 08:00 IST |
-| [ ] | T-02 | AWS CLI v2 (user-local), SAM CLI (pipx), uv venv on 3.14, pinned boto3/botocore | 0.5 h | T-01 | `geo-routes` available → True; TC-076 |
+| [~] | T-00 | Admin (owner): student verification, deadline instant, AWS plan/credits, root MFA, dev identity, US$5 budget | 0.25–0.5 h | — | Every item answered or escalated; TC-079 |
+| [x] | T-01 | `git init -b main`, skeleton, `.gitignore`, LICENSE, first commit (docs, CLAUDE.md, TASKS.md), private GitHub remote | 0.25 h | — | First commit is after 17 Dec 08:00 IST |
+| [x] | T-02 | AWS CLI v2 (user-local), SAM CLI (pipx), uv venv on 3.14, pinned boto3/botocore | 0.5 h | T-01 | `geo-routes` available → True; TC-076 |
 | [ ] | T-03 | **Gate A:** `tools/probe_route.py` (summary only, nothing saved) | 0.5–1 h | T-02, T-00 | Gate A row passes, or fallback triggered |
 | [ ] | T-04 | **Gate B:** `tools/probe_weather.py` along the probe route | 0.25 h | T-03 | `data_valid` / `useful_variation_observed` recorded |
 | [ ] | T-05 | **Gate C:** hello SAM deploy; signed-out URL; `get-account-settings` | 0.5–0.75 h | T-02 | Gate C row passes, or fallback triggered |
@@ -25,12 +41,12 @@ Full task cards are in [docs/07-implementation-roadmap.md §9](docs/07-implement
 
 | ✓ | ID | Task | Est. | Depends on | Exit / tests |
 | --- | --- | --- | --- | --- | --- |
-| [ ] | T-10 | `core/models.py`, `core/route.py`: haversine, `normalize_route` | 0.5 h | T-01 | TC-001–004 |
-| [ ] | T-11 | `core/route.py`: `bin_count`, `sample_route` | 1 h | T-10 | TC-005–009 |
-| [ ] | T-12 | `core/timeseries.py`: `HourlySeries`, `interpolate` | 0.5 h | T-01 | TC-010–015 |
-| [ ] | T-13 | `core/exposure.py`: candidates, burden, diagnostics, coverage | 0.75 h | T-11, T-12 | TC-016–022, TC-031, TC-077 |
-| [ ] | T-14 | `core/exposure.py`: `select`, `analyse` | 0.25 h | T-13 | TC-019, TC-023–030 |
-| [ ] | T-15 | `fixtures/morning_fog_v1.json`, `replay.py`, oracle tests | 0.5 h | T-11, T-14 | TC-020, 021, 023–026, 054 |
+| [x] | T-10 | `core/models.py`, `core/route.py`: haversine, `normalize_route` | 0.5 h | T-01 | TC-001–004 |
+| [x] | T-11 | `core/route.py`: `bin_count`, `sample_route` | 1 h | T-10 | TC-005–009 |
+| [x] | T-12 | `core/timeseries.py`: `HourlySeries`, `interpolate` | 0.5 h | T-01 | TC-010–015 |
+| [x] | T-13 | `core/exposure.py`: candidates, burden, diagnostics, coverage | 0.75 h | T-11, T-12 | TC-016–022, TC-031, TC-077 |
+| [x] | T-14 | `core/exposure.py`: `select`, `analyse` | 0.25 h | T-13 | TC-019, TC-023–030 |
+| [x] | T-15 | `fixtures/morning_fog_v1.json`, `replay.py`, oracle tests | 0.5 h | T-11, T-14 | TC-020, 021, 023–026, 054 |
 
 ## M2: backend (Fri 18:30–21:30)
 
@@ -75,12 +91,14 @@ Full task cards are in [docs/07-implementation-roadmap.md §9](docs/07-implement
 
 ## M7: P1, strict order, hard stop Sat 23:30
 
+**Dropped on 19 Dec 2026** under cut rule 1 (docs/07 §11): the Friday-night MVP gate was missed because work started Saturday 06:35 IST.
+
 | ✓ | ID | Task | Est. | Depends on | Exit / tests |
 | --- | --- | --- | --- | --- | --- |
-| [ ] | T-70 | P1-1 archived fog-night replay (capture tool + fixture + labels) | 1.5 h | T-61 | TC-070 (drop if not green by 22:15) |
-| [ ] | T-71 | P1-2 model run time from metadata (best-effort) | 0.5 h | T-61 | TC-071 |
-| [ ] | T-72 | P1-3 enable `delhi_karnal` after a live smoke pass | 0.25 h | T-61 | TC-072 |
-| [ ] | T-73 | P1-4 `tools/measure_latency.py` + saved Logs Insights queries | 0.5 h | T-61 | TC-067, 073 |
+| [-] | T-70 | P1-1 archived fog-night replay (capture tool + fixture + labels) | 1.5 h | T-61 | TC-070 (drop if not green by 22:15) |
+| [-] | T-71 | P1-2 model run time from metadata (best-effort) | 0.5 h | T-61 | TC-071 |
+| [-] | T-72 | P1-3 enable `delhi_karnal` after a live smoke pass | 0.25 h | T-61 | TC-072 |
+| [-] | T-73 | P1-4 `tools/measure_latency.py` + saved Logs Insights queries | 0.5 h | T-61 | TC-067, 073 |
 
 ## M8 and submission (Sun)
 
@@ -99,3 +117,7 @@ Full task cards are in [docs/07-implementation-roadmap.md §9](docs/07-implement
 | 18 Dec, 09:50 | Weather model `ecmwf_ifs` replaces `gfs_seamless` (GFS flat at 24,140 m; never below 1 km in the 2025–26 archive) | docs/01 §4, C1 |
 | 18 Dec, 09:50 | Archived real-model replay added as P1-1; model run time as P1-2 | C9, C10 |
 | 18 Dec, 10:30 | Plan approved; planning docs written; no code until instructed | — |
+| 19 Dec, 06:45 | Start slipped to Sat 06:35 IST: schedule rebased (table above); all P1 (T-70…T-73) dropped under cut rule 1; "no feature work" moves to Sun 12:30 | docs/07 §1, §11 |
+| 19 Dec, 06:45 | LICENSE is MIT; `RESEARCH.md` stays local and is git-ignored (owner decision) | T-01 |
+| 19 Dec, 07:30 | Algorithm constants (`CUTOFF_M`, `MULTIPLIERS`, `MAX_DELAY_H`, `ALGORITHM_VERSION`) and route limits live in `src/core/` so the core never imports `config.py` (which reads the environment); `config.py` will re-export them. `HourlySeries` is defined in `core/timeseries.py` and re-exported from `core/models.py`. | docs/04 §3, CLAUDE.md "core is pure" |
+| 19 Dec, 07:30 | Core validation is strict: `HourlySeries.from_samples` rejects negative, NaN and non-numeric values; the weather adapter must map negatives to missing (null) before building a series (TC-041) | docs/04 §5.3, docs/08 TC-041 |
