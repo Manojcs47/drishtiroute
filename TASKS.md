@@ -35,7 +35,7 @@ Under this schedule the "no feature work" cut-off moves to Sun 12:30 IST.
 | [x] | T-02 | AWS CLI v2 (user-local), SAM CLI (pipx), uv venv on 3.14, pinned boto3/botocore | 0.5 h | T-01 | `geo-routes` available → True; TC-076 |
 | [x] | T-03 | **Gate A:** `tools/probe_route.py` (summary only, nothing saved) | 0.5–1 h | T-02, T-00 | Gate A row passes, or fallback triggered |
 | [x] | T-04 | **Gate B:** `tools/probe_weather.py` along the probe route | 0.25 h | T-03 | `data_valid` / `useful_variation_observed` recorded |
-| [ ] | T-05 | **Gate C:** hello SAM deploy; signed-out URL; `get-account-settings` | 0.5–0.75 h | T-02 | Gate C row passes, or fallback triggered |
+| [x] | T-05 | **Gate C:** hello SAM deploy; signed-out URL; `get-account-settings` | 0.5–0.75 h | T-02 | Gate C row passes, or fallback triggered |
 
 ## M1: core mechanism (Fri 14:15–17:45)
 

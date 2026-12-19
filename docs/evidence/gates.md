@@ -75,6 +75,24 @@ Result against the written condition: **FAIL, on the duration band only.** Every
 
 **Gate B: PASS.**
 
-## Gate C (cloud)
+## Gate C: cloud path (19 Dec 2026, 08:24–08:29 IST)
 
-Not run yet.
+A temporary hello stack, `drishtiroute-gatec`, was deployed instead of overwriting the real `src/handler.py` (T-22 already exists). It is an HTTP API (`GET /`) in front of one Lambda: `python3.14`, x86_64, 512 MB, 25 s, with the pinned `boto3==1.45.5` / `botocore==1.45.5` bundled as in the real app. Its function and log group names do not collide with the real `drishtiroute` stack. It is deleted after the gate.
+
+| Check | Result |
+| --- | --- |
+| `sam validate --lint` | Valid |
+| `sam build` (local python3.14, no container) | Succeeded |
+| `sam deploy` (`--resolve-s3 --capabilities CAPABILITY_IAM`) | `CREATE_COMPLETE`, 08:24:44 → 08:27:21 IST (about 2.6 min, first deploy) |
+| Unauthenticated `curl` of the API URL, call 1 | HTTP 200 in 1.96 s (first call after deploy, n = 1) |
+| Unauthenticated `curl`, call 2 | HTTP 200 in 0.92 s (n = 1) |
+| Inside Lambda: `boto3.__version__` | `1.45.5` |
+| Inside Lambda: `"geo-routes"` available | `true` |
+| Inside Lambda: Open-Meteo `ecmwf_ifs` GET, 3 s timeout | HTTP 200 (egress works) |
+| `aws lambda get-account-settings` | `ConcurrentExecutions` = 10, `UnreservedConcurrentExecutions` = 10 |
+
+The two latencies are single client-side samples from the dev machine; they are not the T-80 latency measurements.
+
+**Concurrency (C3).** The account quota is the reduced new-account value of 10. That is below the 102 needed to reserve anything, so `ReservedConcurrency` stays at its default of 0 (docs/06 §3, R-06); the API Gateway throttle is the abuse control.
+
+**Gate C: PASS.**
