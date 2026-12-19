@@ -18,6 +18,18 @@ Both live runs had full coverage (every candidate rankable), a maximum grid offs
 
 The local and cloud minimum visibilities differ slightly (6654 vs 6655 m) because the two requests started at slightly different times, which shifts the interpolated ETAs.
 
+### Run 2: tonight's window (19 Dec 2026, 10:23:44 IST, n = 1, deployed URL)
+
+Request: live, `delhi_agra`, `max_delay_hours` 6, `planned_start_utc` `2026-12-19T22:00:00+05:30`. This covers departures from 22:00 to 04:00 IST, when winter fog usually forms.
+
+- Weather `ecmwf_ifs`, retrieved 2026-12-19T04:53:49Z. The model run time was unavailable (P1-2 dropped).
+- Route 212.7 km, 2.71 h, 11 bins, maximum grid offset 5.0 km.
+- All 7 candidates had full coverage (1.0), worst case 0.0 and nominal 0.0.
+- Minimum visibility per candidate: 5150, 4520, 4457, 4440, 4173, 3600 and 3600 m. The values vary (10–11 distinct bin values per candidate), but none is below 1000 m.
+- Result: `no_material_benefit`, `d+0`, `BASELINE_NEAR_BEST`, tolerance 4.255 eq-km.
+
+Together with Gate B (08:22) and run 1 (10:02), the ECMWF IFS forecast available on the morning of 19 Dec shows no sub-1 km visibility on this route through about 07:00 IST on 20 Dec. Live demos made today should therefore be expected to show the abstention path, not a later-departure suggestion.
+
 ## TC-044 schema (default suite)
 
 `tests/contract/test_api_schema.py`: 40 tests. The validator in `tests/api_schema.py` checks types, enums, nullability, ISO Z times, at most 3 decimals, burden `min ≤ nominal ≤ max` consistency, contiguous bins, and the live and replay provenance and warning rules. It runs on:
