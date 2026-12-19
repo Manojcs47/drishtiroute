@@ -48,6 +48,33 @@ Result against the written condition: **FAIL, on the duration band only.** Every
 
 **Gate A: PASS.** Limitation for the README: the no-traffic duration is optimistic; the 1.2× stress case (about 3.25 h) is the closer match for real Delhi traffic.
 
-## Gate B (weather), Gate C (cloud)
+## Gate B: weather (19 Dec 2026, 08:22 IST, n = 1)
+
+`tools/probe_weather.py delhi_agra 30`, run as `user/drishtiroute-dev`. One route call (held in memory only) gave the real geometry; `core.route.sample_route` produced 11 bin midpoints; one batched Open-Meteo request (`models=ecmwf_ifs`, `timezone=GMT`) went through `adapters.weather.fetch_visibility`, so the adapter's schema checks ran. Only the summary below was printed; nothing was saved.
+
+- Window: 2026-12-19T02:00Z to 2026-12-20T08:00Z, 31 hourly samples per point (covers the app's largest window: 12 h ahead + 6 h delay + 1.2 × 2.71 h).
+- Series returned: 11 of 11; units `m` (adapter check); no missing samples at any point.
+- Grid offset: 0.7–5.0 km (no `LARGE_GRID_OFFSET`).
+
+| Bin | km at midpoint | Min (m) | Max (m) | Distinct values | Samples < 1000 m |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 9.7 | 4680 | 7580 | 10 | 0 |
+| 1 | 29.0 | 5480 | 8800 | 10 | 0 |
+| 2 | 48.3 | 4640 | 8800 | 12 | 0 |
+| 3 | 67.7 | 4620 | 8740 | 12 | 0 |
+| 4 | 87.0 | 4580 | 8660 | 13 | 0 |
+| 5 | 106.4 | 4560 | 8620 | 10 | 0 |
+| 6 | 125.7 | 4500 | 7340 | 12 | 0 |
+| 7 | 145.0 | 3600 | 7280 | 10 | 0 |
+| 8 | 164.4 | 3560 | 8360 | 15 | 0 |
+| 9 | 183.7 | 3560 | 7280 | 22 | 0 |
+| 10 | 203.1 | 4420 | 8560 | 24 | 0 |
+
+- `data_valid`: **True**.
+- `useful_variation_observed`: **False**. The series do vary (10–24 distinct values per point, so not the flat 24,140 m seen from GFS), but no point drops below the 1000 m cutoff in this window. A live run now should return `no_material_benefit`, which is the documented fallback for flat data (docs/07 T-04); replay remains the demonstration of the frontier.
+
+**Gate B: PASS.**
+
+## Gate C (cloud)
 
 Not run yet.
