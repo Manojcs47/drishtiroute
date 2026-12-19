@@ -124,9 +124,14 @@ All of this runs within a bounded request budget on serverless compute, with pro
 
 ### P1: differentiation, only after the P0 freeze, in this order
 
+**Status (19 Dec 2026):**
+- **P1-1:** shipped after the freeze, at the owner's request ([evidence](evidence/archived-replay.md)).
+- **P1-2 and P1-3:** dropped under cut rule 1.
+- **P1-4:** dropped. A minimal `tools/measure_latency.py` was still written, because T-80's latency evidence needs it. It parses `request_summary` and `REPORT` log lines directly; no saved Logs Insights queries.
+
 | ID | Feature | User value | Implementation | Effort | Dependencies | Risk | Acceptance |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| P1-1 | Archived fog-night replay | Shows real model fog behaviour when the live forecast is clear | `tools/capture_archived_fixture.py` runs once against the Open-Meteo Historical Forecast API for 29–30 Dec 2025 along an **authored** approximate corridor (about 191 km, 10 segments); output is a static fixture `archived_fog_2025_12_30` | 1.5 h | F-07 | L | Labelled ARCHIVED MODEL · not observations; CC BY 4.0 attribution; deterministic (FR-028) |
+| P1-1 | Archived fog-night replay | Shows real model fog behaviour when the live forecast is clear | `tools/capture_archived_fixture.py` runs once against the Open-Meteo Historical Forecast API for 30 Dec 2025, 00:00–12:00 UTC, along an **authored** approximate corridor (about 191 km, 10 segments); output is a static fixture `archived_fog_2025_12_30` | 1.5 h | F-07 | L | Labelled ARCHIVED MODEL · not observations; CC BY 4.0 attribution; deterministic (FR-028) |
 | P1-2 | Model run time | Freshness you can verify | Best-effort `GET /data/ecmwf_ifs/static/meta.json`, 2 s timeout, null on failure | 0.5 h | F-04 | L | Shows "Model run: 17 Dec 18:00 UTC", or "run time unavailable"; never blocks the analysis (FR-029) |
 | P1-3 | Second corridor | Shows generality | Enable `delhi_karnal` in `corridors.json` after a live smoke test | 0.5 h | F-02 | L | Live smoke test passes (FR-030) |
 | P1-4 | Measured latency evidence | Honest performance claims | `tools/measure_latency.py` + a CloudWatch Logs Insights query over `request_summary` lines | 1 h | F-11 | L | Report gives n, median and max for cold and warm; no extrapolated claims (FR-031) |
