@@ -90,3 +90,16 @@ The synthetic replay text is unchanged. The live failure states (429, 503, offli
 After the `app.js` change:
 - `tools/check_csp.mjs` at 1280 and 360 px reported no CSP violations in normal use.
 - `tools/check_a11y.mjs` in light and dark at 1280 and 360 px reported 0 contrast failures and 0 unnamed controls.
+
+## Cloud (19 Dec 2026, deployed 10:34:31 IST, checked 10:34:38 IST)
+
+- **Deploy:** `sam build && sam deploy` updated only `ApiFunction`. The tag is `deploy-20261219-1034` (on `0b1940a`).
+- **Archived replay on the cloud URL, one request each:**
+  - B = 4 gave `comparison_available` with d+4 selected.
+  - B = 2 gave `no_material_benefit` with d+0.
+  - Both pass `validate_success`, carry `data_kind=archived_model`, `weather_retrieved_utc` `2026-12-19T04:56:01Z` and the `ARCHIVED_DATA` warning, and their worst-case burdens equal the TC-070 reference evaluator's (B = 4: 178.622, 177.905, 176.284, 43.131, 0.0).
+- **Other checks:**
+  - `morning_fog_v1` replay: 200.
+  - The look-alike `archived_fog_2025_12_31`: 400 `BAD_INPUT` on `field=scenario_id`.
+  - `GET /` serves the new scenario option.
+  - `GET /static/app.js` serves the archived provenance text.
