@@ -80,7 +80,7 @@ Under this schedule the "no feature work" cut-off moves to Sun 12:30 IST.
 | [x] | T-50 | Timeouts, retries, error mapping, failure-injection tests | 1 h | T-22 | TC-035, 040, 047, 049, 050 |
 | [x] | T-51 | Security headers, CSP check, input fuzzing, XSS sink grep | 0.75 h | T-22, T-30 | TC-042, 043, 075 |
 | [ ] | T-52 | Cloud controls: throttles (429), IAM read-back, 7-day logs, kill switch, budget | 0.75 h | T-31 | TC-062–065, 079 |
-| [ ] | T-53 | Accessibility and 360 px pass | 1 h | T-41, T-42 | TC-056, 059 |
+| [x] | T-53 | Accessibility and 360 px pass | 1 h | T-41, T-42 | TC-056, 059 |
 
 ## M6: validation and freeze (Sat 17:30–20:00)
 
