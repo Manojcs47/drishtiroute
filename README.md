@@ -44,7 +44,7 @@ Answering it means combining when you reach each part of the road with the forec
 
 1. Gets one real road route from **Amazon Location Service** (Routes V2).
 2. Splits the route into 4–16 equal-distance segments and works out when a traveller reaches the midpoint of each one.
-3. Makes one batched request for **hourly visibility forecasts** at all midpoints: the ECMWF IFS model, via Open-Meteo.
+3. Makes one batched request for **hourly visibility forecasts** at all midpoints: the ECMWF IFS model, via Open-Meteo. A second, best-effort request reads the model's latest run time for the provenance panel; if it fails, the panel says "run time unavailable" and the result is unchanged.
 4. For each departure (now, +1 h, … up to your delay budget of 0–6 h), computes a distance-weighted **low-visibility burden** in *equivalent km*.
    - It does this at 0.8×, 1.0× and 1.2× of the route's travel time.
 5. Picks the **earliest departure whose worst-case burden is within a small tolerance of the best**. Otherwise it says why it won't pick one.
@@ -67,9 +67,9 @@ Open the live URL above. Two modes are available.
 - **Replay** uses a fixed, labelled scenario. It makes no external calls and is deterministic.
   - *Morning fog clearing (synthetic):* an 80 km scenario written by hand to demonstrate the method.
   - *Fog night, 30 Dec 2025 (archived model output):* real archived ECMWF IFS visibility for that morning, along an approximate Delhi → Agra corridor drawn by hand. These are stitched short-lead forecasts, **not observations**.
-- **Live** calls Amazon Location and Open-Meteo now for the Delhi → Agra corridor.
+- **Live** calls Amazon Location and Open-Meteo now for the Delhi → Agra or Delhi → Karnal corridor.
   - You choose a planned start up to 12 h ahead and a delay budget of 0–6 h.
-  - If the forecast shows no visibility below 1 km, the honest answer is `no_material_benefit`. That is the result every live run recorded on 19 Dec 2026 (see [Measured results](#measured-results)).
+  - If the forecast shows no visibility below 1 km, the honest answer is `no_material_benefit`. That is the result every live run recorded on 19 and 20 Dec 2026 (see [Measured results](#measured-results)).
 
 The API is also usable directly:
 
@@ -92,7 +92,7 @@ flowchart LR
     role["IAM role: geo-routes:CalculateRoutes + basic logging"] -.-> fn
   end
   fn -->|"CalculateRoutes (SigV4)"| loc["Amazon Location Service Routes V2"]
-  fn -->|"HTTPS, one batched request"| om["Open-Meteo forecast API (ecmwf_ifs)"]
+  fn -->|"HTTPS, one batched request + best-effort run-time lookup"| om["Open-Meteo forecast API (ecmwf_ifs)"]
 ```
 
 The page, its static files and the API all come from one origin: `GET /`, `GET /static/{app.js|app.css}` and `POST /analyse`.
@@ -129,11 +129,11 @@ Full pseudocode, worked oracle and correctness arguments: [docs/04 §5](docs/04-
 
 ## Measured results
 
-Everything below was measured on 19 Dec 2026 with the stated sample sizes. Raw records with times are in [docs/evidence/](docs/evidence/). None of these are estimates.
+Everything below was measured on 19 and 20 Dec 2026 with the stated sample sizes. Raw records with times are in [docs/evidence/](docs/evidence/). None of these are estimates.
 
 ### Correctness
 
-- 1,021 automated tests pass (`pytest -q`, network blocked). Three more live tests are opt-in.
+- 1,062 automated tests pass (`pytest -q`, network blocked; 20 Dec). Four more live tests are opt-in.
 - Line coverage is 99% for the pure core `src/core` (266 statements, 3 missed) and 97% for all of `src`.
 - A hand-worked oracle (`morning_fog_v1`) and invariant tests pin down the algorithm.
 - The archived replay matches a separate brute-force evaluator in the test suite, for every delay budget from 0 to 6 h.
@@ -141,21 +141,21 @@ Everything below was measured on 19 Dec 2026 with the stated sample sizes. Raw r
 
 ### Latency
 
-Deployed stack, client on a home connection in India, cold starts forced; times in ms.
+Deployed stack, client on a home connection in India, cold starts forced; times in ms. Replay was measured on 19 Dec; live was re-measured on 20 Dec after the run-time lookup was added.
 
 | Mode | Kind | n | Client median / max | Server total median / max |
 | --- | --- | --- | --- | --- |
 | Replay | cold | 3 | 824 / 1017 | 2 / 3 |
 | Replay | warm | 10 | 228 / 651 | 1 / 1 |
-| Live | cold | 3 | 4429 / 4691 | 3825 / 3867 |
-| Live | warm | 10 | 1026 / 1063 | 722 / 791 |
+| Live | cold | 3 | 4810 / 5007 | 4283 / 4312 |
+| Live | warm | 10 | 1554 / 1602 | 1238 / 1254 |
 
-The cold live time is dominated by the first Amazon Location call in a new execution environment (about 3.2 s, against 0.16 s warm). Weather takes about 0.5–0.6 s. Every request stayed far inside the 18 s internal deadline.
+The cold live time is dominated by the first Amazon Location call in a new execution environment (about 3.2 s, against 0.15 s warm). Weather takes about 0.5–0.6 s. The best-effort run-time lookup adds about 0.5 s: before it existed, the warm live server median was 722 ms (n = 10, 19 Dec). Every request stayed far inside the 18 s internal deadline.
 
-### Live forecasts on 19 Dec 2026
+### Live forecasts on 19 and 20 Dec 2026
 
-- **Runs:** 3 single-request live runs and 13 latency samples. All returned `no_material_benefit` with full data coverage.
-- **Visibility:** the ECMWF IFS forecast showed no visibility below 1 km on the route through about 07:00 IST on 20 Dec. In the three recorded runs the lowest modelled value was 3.6 km, so every burden was 0. Visibility was not recorded for the latency samples.
+- **Runs:** on 19 Dec, 3 single-request live runs and 13 latency samples; on 20 Dec, 6 single-request live runs (3 Delhi → Agra, 3 Delhi → Karnal) and 13 latency samples. All returned `no_material_benefit` with full data coverage.
+- **Visibility:** the ECMWF IFS forecast showed no visibility below 1 km on the route through about 07:00 IST on 20 Dec. In the three recorded 19 Dec runs the lowest modelled value was 3.6 km; in the six 20 Dec runs it was 4.4 km. Every burden was 0. Visibility was not recorded for the latency samples.
 - **Interpretation:** this is the abstention path working as designed. Nothing was tuned to make a benefit appear.
 
 ### Archived fog night
@@ -194,12 +194,12 @@ Details: [gates.md](docs/evidence/gates.md), [security.md](docs/evidence/securit
 ## Limitations
 
 - **Model output, not observations.** ECMWF IFS visibility comes from grid cells about 9 km across. Local fog patches can be missed. Low model visibility may also mean haze or smog.
-- **Midpoint sampling.** Each segment is about 19–20 km, and fog inside a segment but away from its midpoint is not seen.
+- **Midpoint sampling.** Each segment is about 17–20 km, and fog inside a segment but away from its midpoint is not seen.
 - **Timing is approximate.** Amazon Location's duration ignores traffic (2.71 h for 212.7 km), which is optimistic for Delhi. The 1.2× stress case (about 3.25 h) is closer to typical conditions. Speed is assumed constant within each route leg, and the route is fixed.
 - **Hourly candidates only.** The true best departure can fall between whole hours.
 - **The tolerance hides small gains.** Differences under 1 equivalent km, or under 2% of the route, are treated as no benefit.
-- **The model run time is not shown.** The UI says "run time unavailable" (the planned P1-2 feature was dropped).
-- **One live corridor** (Delhi → Agra). The archived replay route is drawn by hand through town centres, assumes 70 km/h, and is not Amazon Location output.
+- **The model run time is best-effort.** It is read from an undocumented Open-Meteo metadata file and is the latest run when fetched; a new run can land between the two requests. If the lookup fails, the UI says "run time unavailable".
+- **Two live corridors** (Delhi → Agra, Delhi → Karnal); no free-text places. The archived replay route is drawn by hand through town centres, assumes 70 km/h, and is not Amazon Location output.
 - **Forecast licence.** Open-Meteo's free API is for non-commercial use and has no availability guarantee. If it is down, live returns a coded error and replay still works.
 - **Accessibility testing was automated only.** It used headless Chrome; no real screen-reader pass or real-phone test has been done.
 - **Not validated against accidents or observed fog.** The burden is a planning heuristic. It is not a probability of anything.

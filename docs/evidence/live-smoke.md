@@ -53,3 +53,47 @@ Eight deliberately broken responses are rejected, which confirms the validator i
 ## TC-080
 
 Covered by `tests/unit/test_validation.py::test_tc080_ist_offset_across_midnight_equals_z` and `tests/integration/test_handler.py::test_live_planned_start_sets_baseline`: `2026-12-19T00:15:00+05:30` and its `Z` equivalent give the same baseline `2026-12-18T18:45:00Z`. The UI check across the IST date change is manual and still open.
+
+## P1-2 and P1-3 (20 Dec 2026)
+
+Only aggregates; no provider response was stored. Every live response below passed the docs/05 schema validator, including the rule that `RUN_TIME_UNAVAILABLE` appears exactly when `model_run_utc` is null.
+
+**Metadata probe (about 06:20 IST, n = 1).** `GET https://api.open-meteo.com/data/ecmwf_ifs/static/meta.json`: HTTP 200 in 0.81 s; `last_run_initialisation_time` was an integer, 1797703200 = 2026-12-19T18:00Z. Only the field types and that value were printed; the body was deleted.
+
+**TC-072 before enabling (06:23:34 IST, local handler, real providers, n = 1 per corridor).** `delhi_karnal` was added to the working tree only, and `pytest -m live -k local` ran both corridors. It was committed only after this passed.
+
+| Corridor | Status | Selected / reason | Route | Bins | Worst case (eq-km) | Min visibility per candidate (m) | `model_run_utc` | Elapsed |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `delhi_agra` | `no_material_benefit` | `d+0` / `BASELINE_NEAR_BEST` | 212.7 km, 2.71 h | 11 | 0 ×5 | 4411, 4693, 5512, 6220, 6231 | 2026-12-19T18:00:00Z | 2.42 s |
+| `delhi_karnal` | `no_material_benefit` | `d+0` / `BASELINE_NEAR_BEST` | 140.4 km, 1.98 h | 8 | 0 ×5 | 4700, 4700, 5501, 6220, 6232 | 2026-12-19T18:00:00Z | 1.99 s |
+
+Both had full coverage, a maximum grid offset under 5.0 km, and the warnings `ADVISORY_ONLY`, `APPROXIMATE_TIMING`, `COARSE_GRID` and `HAZE_NOT_FOG` (no `RUN_TIME_UNAVAILABLE`).
+
+**After deploy `deploy-20261220-0627` (06:27:58 IST).** `DRISHTIROUTE_URL=<deployed URL> pytest -m live -s tests/live`, then one direct cloud request for `delhi_karnal`.
+
+| Run | Status | Selected / reason | Route | Bins | Min visibility per candidate (m) | `model_run_utc` | Elapsed (client) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Local, `delhi_agra` | `no_material_benefit` | `d+0` / `BASELINE_NEAR_BEST` | 212.7 km, 2.71 h | 11 | 4511, 4754, 5565, 6220, 6281 | 2026-12-19T18:00:00Z | 2.22 s |
+| Local, `delhi_karnal` | `no_material_benefit` | `d+0` / `BASELINE_NEAR_BEST` | 140.4 km, 1.98 h | 8 | 4700, 4700, 5584, 6220, 6282 | 2026-12-19T18:00:00Z | 1.89 s |
+| Cloud, replay `morning_fog_v1` | `comparison_available` | `d+3` | synthetic | 4 | — | null (replay) | 0.66 s |
+| Cloud, `delhi_agra` | `no_material_benefit` | `d+0` / `BASELINE_NEAR_BEST` | 212.7 km, 2.71 h | 11 | 4514, 4755, 5566, 6220, 6282 | 2026-12-19T18:00:00Z | 4.26 s (cold) |
+| Cloud, `delhi_karnal` | `no_material_benefit` | `d+0` / `BASELINE_NEAR_BEST` | 140.4 km, 1.98 h | 8 | 4700, 4700, 5586, 6220, 6284 | 2026-12-19T18:00:00Z | 1.61 s |
+
+Every burden was 0. The forecast was clear on both routes, so abstaining is the correct result. Nothing was tuned.
+
+**Post-deploy checks (docs/06 §4.3).**
+- `GET /` returned 200 with the CSP header, and the served page lists `delhi_karnal`.
+- The served `app.js` contains the new run-time text.
+- Throttles read back as `$default` 5 rps / burst 10 and `POST /analyse` 1 rps / burst 3.
+- Lambda is python3.14, x86_64, 512 MB, 25 s, with `LIVE_ENABLED=true` and `WEATHER_MODEL=ecmwf_ifs`.
+- Log retention is 7 days.
+- `logs tail` showed exactly one `request_summary` line per request.
+- After the latency run, the function description was empty and drift detection reported `IN_SYNC`.
+
+**UI (headless Chrome, dev server, `LIVE_ENABLED=false`, authored stubs, no provider calls).**
+- `tools/check_ui.mjs` gave the same results as the freeze run: the replay frontier, both banners, the TC-080 rollover across midnight, and all 5 error states.
+- A one-off scratch check (not committed) confirmed:
+  - choosing Delhi → Karnal sends `corridor_id: "delhi_karnal"`;
+  - a known run time shows "23:30 IST, 19 Dec 2026 (latest available run when fetched)";
+  - a null one shows "Run time unavailable" with the warning;
+  - replay shows "Not applicable (replay)".

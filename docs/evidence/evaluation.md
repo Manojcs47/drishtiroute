@@ -27,6 +27,17 @@ Live breakdown from `request_summary`:
 
 **What dominates.** The cold live route step (about 3.2 s against 0.16 s warm) is the first `geo-routes` call in a new environment: loading boto3, building the client, resolving credentials and opening TLS. The `Init Duration` (about 0.2 s) does not include it, because the client is created lazily on first use. Every sample was far inside the 18 s internal deadline and the 25 s Lambda timeout.
 
+## TC-067 live re-measure after P1-2 (20 Dec 2026, 06:28:47–06:29:54 IST)
+
+The same tool and method as above, live mode only (`--modes live --cold 3 --warm 10`), against deploy `deploy-20261220-0627`. This deploy adds the best-effort model-run lookup (P1-2) after the weather call. All 13 requests returned 200 and `no_material_benefit`. All 3 cold samples reported `cold_start: true` and all 10 warm ones `false`. Afterwards the description was empty and drift detection reported `IN_SYNC`. Times are in milliseconds.
+
+| Kind | n | Client median / max | Server `t_total_ms` median / max | Lambda Duration median / max | Init Duration median / max | Route median / max | Weather median / max |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Cold | 3 | 4810 / 5007 | 4283 / 4312 | 4286 / 4314 | 180 / 205 | 3150 / 3157 | 586 / 591 |
+| Warm | 10 | 1554 / 1602 | 1238 / 1254 | 1239 / 1256 | — | 154 / 170 | 530 / 544 |
+
+**What changed.** Route and weather times match 19 Dec. The warm server median rose from 722 to 1238 ms, and the cold one from 3825 to 4283 ms. The `request_summary` line has no field for the lookup, so its share is inferred as total minus route minus weather. That is about 0.55 s warm, against about 0.03 s for the same remainder on 19 Dec. The lookup is skipped if fewer than 3 s remain, and its 2 s timeout ends at least 1 s before the deadline.
+
 ## TC-069 baseline comparisons (informational)
 
 `tools/evaluate_fixtures.py` on `morning_fog_v1` (synthetic, 80 km, 4 bins). The table compares the selected departure with the d0 baseline and with a "nominal-only minimum" rule (the earliest candidate with the lowest 1.0× burden). Burdens are in equivalent km.

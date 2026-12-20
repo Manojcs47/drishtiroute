@@ -126,7 +126,7 @@ All of this runs within a bounded request budget on serverless compute, with pro
 
 **Status (19 Dec 2026):**
 - **P1-1:** shipped after the freeze, at the owner's request ([evidence](evidence/archived-replay.md)).
-- **P1-2 and P1-3:** dropped under cut rule 1.
+- **P1-2 and P1-3:** dropped under cut rule 1 on 19 Dec, then reinstated by the owner on 20 Dec and shipped in deploy `deploy-20261220-0627` ([evidence](evidence/live-smoke.md#p1-2-and-p1-3-20-dec-2026)). The run-time lookup adds about 0.5 s to a warm live request ([latency](evidence/evaluation.md#tc-067-live-re-measure-after-p1-2-20-dec-2026-062847062954-ist)).
 - **P1-4:** dropped. A minimal `tools/measure_latency.py` was still written, because T-80's latency evidence needs it. It parses `request_summary` and `REPORT` log lines directly; no saved Logs Insights queries.
 
 | ID | Feature | User value | Implementation | Effort | Dependencies | Risk | Acceptance |

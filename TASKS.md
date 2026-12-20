@@ -91,13 +91,13 @@ Under this schedule the "no feature work" cut-off moves to Sun 12:30 IST.
 
 ## M7: P1, strict order, hard stop Sat 23:30
 
-**Dropped on 19 Dec 2026** under cut rule 1 (docs/07 §11): the Friday-night MVP gate was missed because work started Saturday 06:35 IST. **P1-1 (T-70) reinstated by the owner on 19 Dec, after `p0-freeze` and T-80**; T-71…T-73 stay dropped.
+**Dropped on 19 Dec 2026** under cut rule 1 (docs/07 §11): the Friday-night MVP gate was missed because work started Saturday 06:35 IST. **P1-1 (T-70) reinstated by the owner on 19 Dec, after `p0-freeze` and T-80.** **P1-2 (T-71) and P1-3 (T-72) reinstated by the owner on Sun 20 Dec, about 06:22 IST**, in P1 order, before the 12:30 feature cut-off; T-73 stays dropped.
 
 | ✓ | ID | Task | Est. | Depends on | Exit / tests |
 | --- | --- | --- | --- | --- | --- |
 | [x] | T-70 | P1-1 archived fog-night replay (capture tool + fixture + labels) | 1.5 h | T-61 | TC-070 (drop if not green by 22:15) |
-| [-] | T-71 | P1-2 model run time from metadata (best-effort) | 0.5 h | T-61 | TC-071 |
-| [-] | T-72 | P1-3 enable `delhi_karnal` after a live smoke pass | 0.25 h | T-61 | TC-072 |
+| [x] | T-71 | P1-2 model run time from metadata (best-effort) | 0.5 h | T-61 | TC-071 |
+| [x] | T-72 | P1-3 enable `delhi_karnal` after a live smoke pass | 0.25 h | T-61 | TC-072 |
 | [-] | T-73 | P1-4 `tools/measure_latency.py` + saved Logs Insights queries | 0.5 h | T-61 | TC-067, 073 |
 
 ## M8 and submission (Sun)
@@ -137,3 +137,7 @@ Under this schedule the "no feature work" cut-off moves to Sun 12:30 IST.
 | 19 Dec, 10:33 | P1-1 (T-70) reinstated by the owner after the freeze, in P1 order. One Historical Forecast API capture (10:26 IST) wrote `archived_fog_2025_12_30`; it is allowlisted, emits `ARCHIVED_DATA`, and the provenance panel names the archived model and capture date instead of "fixture values". TC-070 green. No threshold, ε or multiplier changed. T-71…T-73 stay dropped. | docs/04 §8.3, docs/evidence/archived-replay.md |
 | 19 Dec, 11:24 | T-82 pass 1: the rounded Amazon Location summary figures in the evidence docs (212.7 km, 2.71 h, 2260 vertices; no geometry or coordinates) stay (owner). The institute email on existing commits and the 11 early trailers stay because history is not rewritten. | docs/evidence/repo-audit.md, docs/06 §2 |
 | 19 Dec, 11:27 | T-81: README rewritten for judges and the public (all figures from `docs/evidence/`, sample sizes stated; coverage re-measured at 11:25: core 99%, src 97%, 1021 tests); `THIRD_PARTY_NOTICES.md` generated from the 19 Dec bundle's package metadata, with Apache NOTICE files reproduced; docs/02 P1 status added and the P1-1 capture window corrected to 30 Dec 00:00–12:00 UTC. | README.md, docs/02 §11 |
+| 20 Dec, ~06:22 | P1-2 (T-71) and P1-3 (T-72) reinstated by the owner, in P1 order, with a deploy. Each is dropped again if it is not green and deployed by 09:30 IST; feature work still stops at 12:30. T-73 stays dropped. | docs/07 T-71, T-72 |
+| 20 Dec, 06:27 | T-71: the run-time lookup runs after the weather call and only if ≥ 3 s remain (docs/04 §7.3), so its 2 s timeout ends ≥ 1 s before the deadline. It returns epoch seconds (docs/04 §3 signature corrected), treats values outside 2000–2100 as missing, and never raises; the handler also guards injected providers. It is not counted in `weather_calls`, and no log field was added, so the 19 Dec log schema is unchanged. The UI shows the run in IST with "latest available run when fetched", and "Not applicable (replay)" for replays. | docs/04 §6.3, FR-029, TC-071 |
+| 20 Dec, 06:27 | T-72: `delhi_karnal` passed its local live smoke at 06:23 before it was committed (140.4 km, 1.98 h, 8 bins, full coverage). A test now keeps the UI route list equal to `corridors.json`. Deployed and verified as `deploy-20261220-0627`; cloud live passed for both corridors. | FR-030, TC-072, docs/evidence/live-smoke.md |
+| 20 Dec, 06:30 | Live latency re-measured after P1-2 (n = 3 cold, 10 warm): warm server median 1238 ms against 722 ms on 19 Dec. The lookup costs about 0.5 s per live request. Accepted: still far inside the 18 s deadline. The README now shows the 20 Dec live figures. | docs/evidence/evaluation.md |
