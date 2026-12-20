@@ -305,7 +305,7 @@ This project was built with an AI coding assistant: **Claude Code** (Anthropic),
   - approved each gate, scope change and deploy;
   - made the decisions recorded in [TASKS.md](TASKS.md);
   - ran the manual browser checks.
-- **Commit trailers:** some early commits carry a `Co-Authored-By: Claude` trailer. Later commits omit it at the owner's request; this disclosure covers the whole repository.
+- **Commit trailers:** the first 11 commits (18–19 Dec) were made with a `Co-Authored-By: Claude` trailer. On 19 Dec 2026 at 07:49 IST the first 18 commits were rewritten to remove those trailers and edit message wording, then force-pushed. Code, authors and dates are unchanged, and the originals remain viewable by commit ID (for example `ce6aaec`). Later commits omit the trailer at the owner's request. This disclosure covers the whole repository.
 - **No AI at runtime:** the deployed app makes no calls to any AI model.
 - **Measurements:** every figure in this README comes from a real run recorded in [docs/evidence/](docs/evidence/), with its date and sample size.
 

@@ -47,3 +47,47 @@ These are real results. Pass 1 ran before T-81. The card requires pass 2 after T
 | Relative links in `README.md` and `THIRD_PARTY_NOTICES.md` | All targets exist |
 
 Result: clean. The repo is still private. Making it public is the owner's action.
+
+## Pass 3 (20 Dec 2026, 07:22–07:35 IST, HEAD `8b37024`, after the repo was made public)
+
+100 tracked files. 59 commits on `main`, 9 of them since pass 2.
+
+| Check | Result |
+| --- | --- |
+| Visibility | `gh repo view`: `PUBLIC`. Signed-out requests return 200 for the repo page, the raw `README.md`, `LICENSE` and the three README images, a release tag page and a deploy-tag tree |
+| Credentials, HEAD and history (pass 1 patterns) | Only the expected hits: 3 doc lines that describe the grep, and the Stubber's dummy `aws_secret_access_key="testing"` |
+| AWS account ID (compared from STS, never printed), 12-digit numbers, ARNs with an account | 0 hits in HEAD, history and commit messages. The only 12-digit run is an anchor slug built from a time range (`062847062954`) |
+| Amazon Location output (TC-074) | The same files as pass 1 (adapter, probe and test code, `docs/`, the authored `route_two_legs.json`). No coordinate pairs with 5 or more decimals. The new README screenshots show replay runs only, and their captions say the route is not Amazon Location output |
+| Screenshot metadata | All 4 PNGs in `docs/images/` have no `tEXt`, `iTXt`, `zTXt` or `eXIf` chunks |
+| Personal data in files | No institute name, roll number, home path or personal email. Emails: only `contact@wemakedevs.org` and `info@open-meteo.com`. IPs: only `127.0.0.1` |
+| Commit identities | All 59 commits use the institute email as author and committer (pass 1, finding 1). It is now public |
+| Files that must never be committed | `RESEARCH.md`, `.env`, `tools/out/`, `.aws-sam/` and `.coverage` were never committed. No path was ever deleted on `main` |
+| XSS sinks, inline script and style | 0 hits |
+| Pins (TC-076) | All 5 use `==` and match the installed versions (boto3/botocore 1.45.5, pytest 9.2.0, pytest-cov 7.1.0, ruff 0.17.8) |
+| Wording (README, submission docs) | No "safe/unsafe", "fog detected" or risk-probability claims. The only hits are a negation and the script's list of words to avoid |
+| Relative links | README, THIRD_PARTY_NOTICES, docs/02 and the submission docs: all targets exist |
+| GitHub settings | No `.github/` directory (no workflows). Secret scanning is **disabled**. No homepage URL is set |
+
+### Finding: the first 18 commits were rewritten (message-only)
+
+- **What the ref shows.** The local repo holds `refs/original/refs/heads/main` (`cda724a`), the backup ref that `git filter-branch` leaves. The file is dated 19 Dec 2026, 07:49:13 IST.
+- **What changed.** Each of the 18 original commits, `ce6aaec` … `cda724a`, maps one-to-one onto `f1565df` … `74f7e13` on `main`, starting at the root commit.
+  - Unchanged in every pair: tree, author and committer name and email, and author and committer dates.
+  - Changed: only the messages. The `Co-Authored-By: Claude` trailer was removed from the first 11, and some wording was edited.
+  - `main` now has 0 trailers.
+- **It was published.** `origin/main` had reached `cda724a` by 07:41:36 IST. The reflog shows `74f7e13` pushed at 07:51:57 IST, so the rewrite was force-pushed.
+- **The originals are still public.** Signed-out requests to `github.com/…/commit/ce6aaec…` and `cda724a…`, and to the matching API URLs, return 200.
+- **Corrections to pass 1.**
+  - "64 commits" counted `main` (46) plus the 18 commits in `refs/original` (46 + 18 = 64).
+  - The hashes `ce6aaec` … `795944e` it gave for the trailers are the pre-rewrite commits.
+  - "They stay, because history is not rewritten" was wrong: the rewrite had already happened at 07:49, before pass 1.
+- **Who did it.** No record in the repo says who ran the rewrite or why.
+- **Action.** On the owner's decision (20 Dec), the README's AI-tool disclosure now states plainly what happened. History is not touched again. `refs/original` is left in place locally as evidence; it was never pushed.
+
+### Suggestions for the owner (GitHub settings, not done)
+
+- Turn on secret scanning and push protection. They are free for public repositories.
+- Set the repository homepage to the live URL.
+
+Result: no credentials, account IDs, captured Amazon Location data or personal data in the files or the history. The one substantive finding is the message-only rewrite above, now disclosed in the README.
+
