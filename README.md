@@ -1,6 +1,6 @@
 # DrishtiRoute
 
-**Should I leave now, or wait for the fog to lift?** DrishtiRoute compares departure times for a winter drive from Delhi to Agra. It scores each departure by its **modelled low-visibility burden**: how much of a real road route you would drive while a weather model expects visibility below 1 km.
+**Should I leave now, or wait for the fog to lift?** DrishtiRoute compares departure times for a winter drive from Delhi to Agra or Karnal. It scores each departure by its **modelled low-visibility burden**: how much of a real road route you would drive while a weather model expects visibility below 1 km.
 
 - It tests every candidate departure under three travel-time assumptions: 0.8×, 1.0× and 1.2× the route's duration.
 - It follows an explicit rule that either picks a departure or declines to.
@@ -11,6 +11,10 @@
 > Planning aid only. Not a navigation aid and not a safety assessment; do not use while driving. Visibility values are **weather-model output, not observations**. Follow official advisories.
 
 Built solo for WeMakeDevs × AWS Winter Hacks (December 2026).
+
+![DrishtiRoute result for the archived fog-night replay: leaving at 06:00 IST has a worst-case burden of 178.6 equivalent km; waiting 4 h brings it to 0.0, shown on the Fog Exposure Frontier chart](docs/images/result-archived.png)
+
+*Above: the archived fog-night replay (30 Dec 2025). The visibility is archived ECMWF IFS model output, **not observations**. The route is an approximate corridor drawn by hand, **not Amazon Location output**. A [phone-width view](docs/images/phone-archived.png) of the same result is also available.*
 
 ---
 
@@ -70,6 +74,10 @@ Open the live URL above. Two modes are available.
 - **Live** calls Amazon Location and Open-Meteo now for the Delhi → Agra or Delhi → Karnal corridor.
   - You choose a planned start up to 12 h ahead and a delay budget of 0–6 h.
   - If the forecast shows no visibility below 1 km, the honest answer is `no_material_benefit`. That is the result every live run recorded on 19 and 20 Dec 2026 (see [Measured results](#measured-results)).
+
+![Segment strip for the 06:00 departure in the archived replay: all ten segments are below 200 m modelled visibility](docs/images/segments-archived.png)
+
+*"Where the burden comes from" for the 06:00 departure in the same replay: every segment is below 200 m of modelled visibility when you would reach it. Picking +4 h in the app shows every segment at or above 1,000 m.*
 
 The API is also usable directly:
 
