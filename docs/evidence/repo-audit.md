@@ -48,7 +48,7 @@ These are real results. Pass 1 ran before T-81. The card requires pass 2 after T
 
 Result: clean. The repo is still private. Making it public is the owner's action.
 
-## Pass 3 (20 Dec 2026, 07:22–07:35 IST, HEAD `8b37024`, after the repo was made public)
+## Pass 3 (20 Dec 2026, 07:22–07:24 IST, HEAD `8b37024`, after the repo was made public)
 
 100 tracked files. 59 commits on `main`, 9 of them since pass 2.
 
