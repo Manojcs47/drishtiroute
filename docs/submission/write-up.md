@@ -2,6 +2,12 @@
 
 This is draft text for the submission form. Every figure is from `docs/evidence/` and the README. Adjust the headings to the form's fields.
 
+## Links
+
+- **Live app:** <https://2nobr56iu7.execute-api.ap-south-1.amazonaws.com/>
+- **Repository:** <https://github.com/Manojcs47/drishtiroute>
+- **Demo video (2:57):** <https://youtu.be/YtnniIvUpmo>
+
 ## One line
 
 DrishtiRoute compares departure times for a winter intercity drive in north India by **modelled low-visibility burden** along a real road route. It stress-tests each option at 0.8×, 1.0× and 1.2× travel time, and says plainly when waiting would not help.
@@ -69,4 +75,4 @@ There are two modes:
 
 ## AI coding-tool disclosure
 
-Built solo with an AI coding assistant, **Claude Code** (Anthropic), using Claude Opus models. The assistant drafted the planning docs, wrote most of the code, tests, tools and evidence write-ups, and ran the measurement commands. The owner chose the project and scope, set up and controls the AWS account, approved each gate, scope change and deploy, and made the recorded decisions. The full disclosure is in the README.
+Built solo with an AI coding assistant, **Claude Code** (Anthropic), using Claude Opus models. The assistant drafted the planning docs, wrote most of the code, tests, tools and evidence write-ups, and ran the measurement commands. The owner chose the project and scope, set up and controls the AWS account, approved each gate, scope change and deploy, and made the recorded decisions. The demo video's narration is a synthetic voice (Piper text-to-speech, generated locally). The full disclosure is in the README.

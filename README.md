@@ -8,6 +8,8 @@
 
 **Live:** <https://2nobr56iu7.execute-api.ap-south-1.amazonaws.com/> (AWS `ap-south-1`; throttled; may be taken down after judging)
 
+**Demo video (2:57):** <https://youtu.be/YtnniIvUpmo> (captioned; the narration is a synthetic voice, see the [AI disclosure](#ai-coding-tool-disclosure))
+
 > Planning aid only. Not a navigation aid and not a safety assessment; do not use while driving. Visibility values are **weather-model output, not observations**. Follow official advisories.
 
 Built solo for WeMakeDevs × AWS Winter Hacks (December 2026).
