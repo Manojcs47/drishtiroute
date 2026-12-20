@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#070b12">
   <meta name="description" content="Compare departure times for an intercity drive by modelled low-visibility burden along a real road route.">
   <title>DrishtiRoute</title>
   <link rel="icon" href="data:,">
@@ -10,15 +12,44 @@
   <script src="/static/app.js" defer></script>
 </head>
 <body>
-  <header class="site-header">
-    <h1>DrishtiRoute</h1>
-    <p class="tagline">Compare departure times by modelled low-visibility burden along one fixed intercity route.</p>
-    <p class="disclaimer" id="disclaimer"><strong>Planning aid only.</strong> Uses model forecasts, not observations. Not a safety assessment and not for use while driving. Always follow official advisories.</p>
+  <a class="skip-link" href="#live-form">Skip to the analysis</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="DrishtiRoute home">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <path class="bm-eye" d="M3 16c3.6-6 8-9 13-9s9.4 3 13 9c-3.6 6-8 9-13 9s-9.4-3-13-9z"/>
+          <circle class="bm-iris" cx="16" cy="16" r="4.5"/>
+          <path class="bm-road" d="M16 25v4M16 3v3"/>
+        </svg>
+        <span class="brand-name">Drishti<span class="brand-accent">Route</span></span>
+      </a>
+      <ul class="stack-chips" aria-label="Built on">
+        <li><span class="chip-dot" aria-hidden="true"></span>Amazon Location · Routes V2</li>
+        <li><span class="chip-dot" aria-hidden="true"></span>Open-Meteo · ECMWF IFS</li>
+        <li><span class="chip-dot" aria-hidden="true"></span>AWS Lambda · ap-south-1</li>
+      </ul>
+    </div>
   </header>
+
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-inner">
+      <p class="eyebrow">Fog Exposure Frontier · north-Indian intercity drives</p>
+      <h1 id="hero-title">Leave now, or wait for the <span class="hl">low visibility</span> to clear?</h1>
+      <p class="tagline">Compare departure times by modelled low-visibility burden along a real road route. Every option is stress-tested at 0.8×, 1.0× and 1.2× travel time, and if waiting does not clearly help, DrishtiRoute says so.</p>
+      <ul class="hero-metrics" aria-label="Method at a glance">
+        <li><span class="m-val">0–6 h</span><span class="m-key">delay budget</span></li>
+        <li><span class="m-val">3×</span><span class="m-key">travel-time scenarios</span></li>
+        <li><span class="m-val">&lt;1,000 m</span><span class="m-key">counts as low visibility</span></li>
+        <li><span class="m-val">2</span><span class="m-key">live corridors</span></li>
+      </ul>
+      <p class="disclaimer" id="disclaimer"><strong>Planning aid only.</strong> Uses model forecasts, not observations. Not a safety assessment and not for use while driving. Always follow official advisories.</p>
+    </div>
+  </section>
 
   <main class="layout">
     <section class="controls" aria-label="Choose an analysis">
-      <form id="live-form" class="panel" novalidate>
+      <form id="live-form" class="panel console" novalidate>
+        <p class="panel-tag"><span class="tag-num">01</span>Live · model forecast</p>
         <h2>Live forecast</h2>
         <div class="field">
           <label for="corridor">Route</label>
@@ -60,6 +91,7 @@
       </form>
 
       <form id="replay-form" class="panel replay" novalidate>
+        <p class="panel-tag"><span class="tag-num">02</span>Replay · fixed scenario</p>
         <h2>Illustrative replay</h2>
         <p class="hint">Runs a fixed, labelled scenario with no live data. Use it to see how the comparison works.</p>
         <div class="field">
@@ -82,9 +114,30 @@
       </div>
 
       <div id="idle" class="panel intro">
-        <h2>What this does</h2>
-        <p>DrishtiRoute fetches one real road route, splits it into equal-distance segments, and looks up modelled visibility where you would be at each hour. For every allowed departure it adds up a <em>low-visibility burden</em> in equivalent km: each km counts in full at 0 m visibility, half at 500 m and not at all from 1,000 m.</p>
-        <p>Travel times are stress-tested at 0.8×, 1.0× and 1.2×. A later departure is suggested only if its worst case is clearly lower; otherwise the tool says there is no material benefit, or that the data are incomplete.</p>
+        <p class="panel-tag"><span class="tag-num">//</span>How it works</p>
+        <h2>From one road route to one honest answer</h2>
+        <ol class="pipeline">
+          <li>
+            <svg class="step-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20c0-6 4-6 7-10s2-6 7-6"/><circle cx="5" cy="20" r="2"/><circle cx="19" cy="4" r="2"/></svg>
+            <h3>Route</h3>
+            <p>One real road route from Amazon Location, split into equal-distance segments.</p>
+          </li>
+          <li>
+            <svg class="step-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h12M6 13h14M3 17h10"/></svg>
+            <h3>Forecast</h3>
+            <p>Hourly modelled visibility (ECMWF IFS) at each segment, for the hour you would reach it.</p>
+          </li>
+          <li>
+            <svg class="step-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16M7 18V9M12 18V5M17 18v-6"/></svg>
+            <h3>Burden</h3>
+            <p>Each km counts in full at 0 m visibility, half at 500 m and not at all from 1,000 m: a <em>low-visibility burden</em> in equivalent km.</p>
+          </li>
+          <li>
+            <svg class="step-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>
+            <h3>Decide</h3>
+            <p>Stress-tested at 0.8×, 1.0× and 1.2× travel time. A later departure is suggested only if its worst case is clearly lower; otherwise you get "no material benefit" or "incomplete data".</p>
+          </li>
+        </ol>
       </div>
 
       <div id="result" class="result" hidden>
@@ -187,6 +240,7 @@
   </main>
 
   <footer class="site-footer">
+    <p class="footer-brand">Drishti<span class="brand-accent">Route</span> · stateless · no accounts · no cookies or analytics</p>
     <p>Weather data by <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>), model ECMWF IFS. Routing by <a href="https://docs.aws.amazon.com/location/latest/developerguide/data-attribution.html" rel="noopener">Amazon Location Service (data attribution)</a>.</p>
     <p>Algorithm version <span id="algo-version">1.0</span>. Times are shown in IST.</p>
   </footer>

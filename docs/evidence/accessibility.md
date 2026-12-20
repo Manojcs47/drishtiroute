@@ -43,3 +43,24 @@ Not measured automatically: the non-text contrast of chart lines and bands (WCAG
 | Radio group | One tab stop; the disabled time input is skipped until "Later" is chosen |
 
 Still manual: a real screen-reader pass and checks on a real phone.
+
+## Re-run after the UI redesign (20 Dec 2026, about 07:00 IST)
+
+The UI was restyled into a single dark theme:
+- a top bar listing the stack;
+- a hero with the question, method figures and the unchanged disclaimer;
+- numbered console panels;
+- a 4-step "How it works" empty state;
+- a compact hero once a result is showing (CSS `:has()`).
+
+Every element ID, the result markup, `app.js` and the chart's validated colour ramp are unchanged. The new panel surfaces sit at the luminance of the palette's validated dark surface.
+
+Setup: `tools/dev_server.py` (`LIVE_ENABLED=false`) and headless Chrome, one run each.
+
+| Check | Result |
+| --- | --- |
+| `tools/check_a11y.mjs`: contrast, both schemes, 1280 and 360 px | 225 / 218 text runs, **0 failures**, minimum 6.6:1. Both schemes render the dark theme |
+| Horizontal scroll, unnamed controls | None at either width |
+| Keyboard pass | Replay run by keyboard; 20 tab stops, all with visible focus. Picker: Tab, Enter and ArrowRight all work |
+| `tools/check_ui.mjs` (TC-055, 057, 058, 060, TC-080 UI) | Output identical to the run before the redesign, after normalising request IDs |
+| `tools/check_csp.mjs` | No violations in normal use. Inline script, style element and style attribute probes were blocked. The eval probe is inconclusive, as before: DevTools code is exempt from CSP |
