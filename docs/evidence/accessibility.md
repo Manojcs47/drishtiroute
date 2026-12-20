@@ -44,7 +44,7 @@ Not measured automatically: the non-text contrast of chart lines and bands (WCAG
 
 Still manual: a real screen-reader pass and checks on a real phone.
 
-## Re-run after the UI redesign (20 Dec 2026, about 07:00 IST)
+## Re-run after the UI redesign (20 Dec 2026, 06:4x IST; committed 06:45)
 
 The UI was restyled into a single dark theme:
 - a top bar listing the stack;
