@@ -194,7 +194,7 @@ On the deployed stack:
 | Kill switch | `LiveEnabled=false` made live return 503 `LIVE_DISABLED` while replay kept working. Restoring it brought live back. |
 | IAM | The role holds only `geo-routes:CalculateRoutes` on `provider/default`, plus basic logging. |
 | Browser checks | Headless Chrome, 1280 px and 360 px: 0 Content Security Policy violations. |
-| Accessibility | Light and dark modes at both widths: 0 text runs below WCAG AA contrast, 0 unnamed controls, and a keyboard-only pass. |
+| Accessibility | At both widths, under both OS colour-scheme settings (the UI uses one dark theme since the 20 Dec redesign): 0 text runs below WCAG AA contrast (minimum 6.6:1), 0 unnamed controls, and a keyboard-only pass. |
 | Repo audit | No credentials, account IDs or captured Amazon Location data in the files or the git history. |
 
 Details: [gates.md](docs/evidence/gates.md), [security.md](docs/evidence/security.md), [accessibility.md](docs/evidence/accessibility.md), [live-smoke.md](docs/evidence/live-smoke.md) and [repo-audit.md](docs/evidence/repo-audit.md).
@@ -276,7 +276,8 @@ src/                 Lambda code (the SAM CodeUri)
   web/               index.html, app.js, app.css: vanilla JS, SVG built by hand, strict CSP
 tests/               unit, contract, integration and opt-in live tests
 tools/               dev-only: dev server, gate probes, fixture capture, latency and browser checks
-docs/                specification, design, API, AWS architecture, tests, risks, sources
+docs/                specification, design, API, AWS architecture, tests, risks, sources;
+                     evidence/ (measured results), images/ (screenshots), submission/ (video script, write-up draft)
 docs/evidence/       measured results with dates and sample sizes
 template.yaml        the SAM stack
 ```
