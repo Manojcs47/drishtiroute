@@ -1,41 +1,47 @@
-# Demo video script and shot list (T-83)
+# Demo video script (T-83), as rendered
 
-Target length is **2:45**, which leaves 15 s of slack under the 3:00 limit. Record at 1280 × 720 or larger, with the browser at 100% zoom. Every number on screen comes from the app or from `docs/evidence/`. Don't say anything the screen doesn't support.
+The demo video is **2:57** long (177.1 s), under the 3:00 limit. It is 1920 × 1080 at 30 fps, with a narrated audio track, burned-in captions and a separate `.srt` file. It was rendered outside the repo because it is a build output, not source.
+
+**How it was made:**
+
+- **App scenes:** a screen recording of the deployed URL in a fresh browser profile, so no sign-in or cookies. It shows the archived replay at 4 h and 2 h, the segment strip, and one real live request for Delhi → Karnal.
+- **AWS scenes:** real AWS CLI output with the account ID masked. The console is not shown.
+- **Cards:** HTML cards for the title, problem, architecture, AWS and results. Every figure on them comes from [docs/evidence/](../evidence/).
+- **Voice-over:** synthetic narration made with Piper text-to-speech (en_GB "cori" voice, trained on public-domain LibriVox recordings), generated on the build machine. See the AI disclosure in the [README](../../README.md#ai-coding-tool-disclosure).
+- **Sync:** where a spoken line runs longer than the on-screen action, the frame is held still until the line ends. Recorded motion is never sped up. The holds add 8.5 s across the app section.
 
 **Wording rules:**
+
 - say "low visibility (model)" or "modelled visibility", never "fog detected";
 - never say "safe", "unsafe", "risk" or "probability";
 - always call the replay a replay, and never present it as live data or as Amazon Location output.
 
-## Before recording
+## Timeline and narration
 
-1. Open <https://2nobr56iu7.execute-api.ap-south-1.amazonaws.com/> in a **signed-out / private** window.
-2. In the AWS console (`ap-south-1`), open these tabs in advance:
-   - Lambda → `drishtiroute-api` → Configuration;
-   - API Gateway → the HTTP API → Throttling;
-   - CloudWatch → Log groups → `/aws/lambda/drishtiroute-api`;
-   - IAM → the function's execution role → its policy;
-   - CloudFormation → `drishtiroute` → Resources;
-   - Billing → Budgets → `drishtiroute-monthly-5usd`.
-3. Hide or blur the **account ID** in the console header, and any ARN that contains it, before recording, or blur them in the edit.
-4. Make **one live request a few minutes before recording**, so the Lambda is warm and the take isn't a cold start. POST `/analyse` is throttled to 1 request a second, so don't double-click.
+The captions match the narration. A few spoken lines differ slightly in wording from their captions, for pronunciation or length.
 
-## Shot list
-
-| Time | Screen | Voice-over (about 150 words a minute) |
+| Time | Screen | Narration |
 | --- | --- | --- |
-| 0:00–0:15 | Landing page: the hero and the "How it works" steps | "Every winter, dense fog shuts down visibility on north-Indian highways, usually overnight, and it clears at different times in different places. If your drive is flexible, the real question is: leave now, or wait? DrishtiRoute answers that for one real road route." |
-| 0:15–0:40 | Replay panel: choose **Fog night, 30 Dec 2025**, delay **Up to 4 h**, then **Run replay**. Point at the two cards. | "This is a replay of archived ECMWF model output for a real fog night. It's not observations, and the route is drawn by hand. Leaving at 06:00, the worst-case low-visibility burden is 178.6 equivalent kilometres. Waiting four hours brings it to zero." |
-| 0:40–1:00 | Frontier chart: hover the markers and trace the band and the tolerance line. | "This is the Fog Exposure Frontier. Each departure is tested at 0.8, 1.0 and 1.2 times the travel time; that's the band. A later departure is picked only if its worst case sits within the tolerance line." |
-| 1:00–1:15 | Set the delay to **Up to 2 h** and run the replay again. Show "No material benefit". | "And it can say no. With a two-hour budget, the nominal case looks better at +2 h. But if the trip runs fast you reach the fog sooner, so the worst case barely improves, and DrishtiRoute declines to suggest waiting." |
-| 1:15–1:30 | Segment strip: click **Leave now**, then **+4 h**. | "Here's where the burden comes from: every segment below 200 metres of modelled visibility at 06:00, and every segment at or above 1,000 metres four hours later." |
-| 1:30–1:55 | Live panel: route **Delhi → Karnal**, delay 4 h, **Analyse live forecast**. Open **How this was calculated**. | "Live mode calls Amazon Location for a real route and Open-Meteo for the ECMWF forecast, right now. *(If the result is no material benefit:)* The forecast on this route is clear right now, so the honest answer is: no benefit from waiting. *(If it suggests a later departure, read the reason sentence aloud instead.)* The provenance panel shows the route source, the model run time, the tolerance and every warning." |
-| 1:55–2:30 | AWS console, about 6 s per tab: Lambda config → API Gateway throttles → CloudWatch `request_summary` line → IAM policy → CloudFormation resources → Budget. | "It's one Python Lambda behind an API Gateway HTTP API, deployed with SAM. Amazon Location Routes is called with IAM, with no API key. The stage is throttled. Every request writes exactly one summary log line, with no coordinates and no payloads. The role can only call CalculateRoutes. And a five-dollar budget alarm is in place." |
-| 2:30–2:45 | README on GitHub: Measured results, then Limitations. | "Everything is measured, not claimed: 1,062 tests, latency with sample sizes, and the limitations up front. Model output, not observations. A planning aid, not a safety tool. That's DrishtiRoute." |
+| 0:00 | Title card | "DrishtiRoute. Leave now, or wait for the low visibility to clear? It compares departure times by modelled low-visibility burden, along a real road route." |
+| 0:10 | Problem card | "For a flexible drive, the real question is when to leave, not just whether it is foggy now. That means matching when you reach each part of the road with the forecast for that place, at that hour. And the answer must hold up if the trip runs faster or slower, and say so when waiting won't clearly help." |
+| 0:27 | App: landing page | "Here is the live app on AWS. Pick a route and how long you can wait, or run a labelled replay." |
+| | Replay: **Fog night, 30 Dec 2025**, delay **Up to 4 h** | "The replay uses archived ECMWF model output for the fog night of thirty December, twenty twenty-five." (Caption adds: not observations; hand-drawn route.) "Leaving at 6 a.m., the worst case is 178.6 equivalent kilometres. Waiting four hours brings it to zero." |
+| | Fog Exposure Frontier chart | "This is the Fog Exposure Frontier. Each departure is tested at 0.8, 1 and 1.2 times the travel time; the band is that range. A later departure is picked only if its worst case sits within the tolerance line of the best." |
+| | Segment strip: **Leave now**, then **+4 h** | "Leaving at six, every segment is below 200 metres of modelled visibility. Four hours later, every segment is at or above 1,000 metres." |
+| | Replay again with **Up to 2 h** | "It can also say no. With a two-hour budget, the nominal case looks better at plus two hours. But a faster trip reaches the fog sooner. The worst case barely improves, so no later departure is suggested." |
+| | Live: **Delhi → Karnal**, then the provenance panel | "Live mode makes one Amazon Location route call, and one batched ECMWF forecast request to Open-Meteo, fetched now. The live result for Delhi to Karnal: no material benefit from waiting. Provenance lists the route source, fetch times, model run time, segments, tolerance, the rule, and every warning." |
+| 1:52 | Architecture card | "Under the hood, it is one Python Lambda behind an API Gateway HTTP API, deployed with AWS SAM. Amazon Location Routes is called with the function's IAM role. There is no API key, and the route is used in memory only." |
+| 2:08 | AWS CLI: SAM stack and Lambda configuration | "This is real AWS command line output, with the account ID masked: the SAM stack, and the Lambda configuration." |
+| 2:16 | AWS CLI: gateway throttles and IAM policy | "The gateway allows one request per second on the analyse route, and the role may only call CalculateRoutes." |
+| 2:23 | AWS CLI: log line and budget | "Each request writes one summary log line, with no coordinates and no payloads, and a five-dollar budget alarm is set." |
+| 2:31 | Results card | "1,062 tests pass with the network blocked. The warm live server median is 1.24 seconds, over ten runs. Every live run so far found no material benefit, since the forecast was clear. Every figure is in the repo's evidence folder." |
+| 2:48–2:57 | Closing card | "DrishtiRoute is a planning aid, built on AWS. It shows model output, not observations, and it is not for use while driving." |
 
-## After recording
+The live result is whatever the forecast said at recording time. The recorded run returned "No material benefit from waiting". If the video is ever re-recorded and the result differs, rewrite that line to match the screen.
 
-- Check that the length is ≤ 3:00.
-- Upload as **Unlisted** or **Public**.
-- Open the link in a signed-out window, and check that it plays and the audio is clear.
+## Before uploading (owner)
+
+- Watch it once with sound, and check that the voice is clear and in step with the screen.
+- Upload as **Unlisted** or **Public**, with the `.srt` as the subtitle track. Put "Narration: synthetic voice (Piper TTS)" in the description.
+- Open the link in a signed-out window, and check that it plays with audio.
 - Put the link in the README (next to the live URL) and in the submission form.

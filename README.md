@@ -298,7 +298,8 @@ This project was built with an AI coding assistant: **Claude Code** (Anthropic),
 - **What the assistant did:**
   - drafted the planning documents in `docs/` from the owner's research and decisions;
   - wrote most of the code, tests, tools and evidence write-ups;
-  - ran the commands that produced the recorded measurements.
+  - ran the commands that produced the recorded measurements;
+  - scripted, recorded and assembled the demo video.
 - **What the owner did:**
   - chose the project and scope;
   - set up and controls the AWS account;
@@ -306,6 +307,7 @@ This project was built with an AI coding assistant: **Claude Code** (Anthropic),
   - made the decisions recorded in [TASKS.md](TASKS.md);
   - ran the manual browser checks.
 - **Commit trailers:** the first 11 commits (18–19 Dec) were made with a `Co-Authored-By: Claude` trailer. On 19 Dec 2026 at 07:49 IST the first 18 commits were rewritten to remove those trailers and edit message wording, then force-pushed. Code, authors and dates are unchanged, and the originals remain viewable by commit ID (for example `ce6aaec`). Later commits omit the trailer at the owner's request. This disclosure covers the whole repository.
+- **Synthetic voice-over:** the demo video's narration is computer-generated, not a human voice. It was synthesized on the build machine with [Piper](https://github.com/OHF-Voice/piper1-gpl) text-to-speech using the en_GB "cori" voice, which was trained on public-domain LibriVox recordings. No script text was sent to an online service.
 - **No AI at runtime:** the deployed app makes no calls to any AI model.
 - **Measurements:** every figure in this README comes from a real run recorded in [docs/evidence/](docs/evidence/), with its date and sample size.
 
