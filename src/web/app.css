@@ -443,3 +443,9 @@ body:has(#idle[hidden]) .eyebrow { display: none; }
   .panel, .card, .status { padding: 1rem; }
   .hero-inner { padding-top: 2rem; }
 }
+
+/* Long replay labels wrap: keep the banner a rounded box with its marker on the first line. */
+.mode-banner { border-radius: 10px; align-items: flex-start; max-width: 100%; }
+.mode-banner::before { flex: none; margin-top: 0.35em; }
+/* Picker labels mix words and numbers: sans with tabular figures reads better than mono. */
+.picker button .p-main { font-family: var(--sans); font-variant-numeric: tabular-nums; }
