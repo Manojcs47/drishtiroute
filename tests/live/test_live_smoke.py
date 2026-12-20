@@ -23,6 +23,8 @@ from tests.api_schema import validate_error, validate_success
 pytestmark = pytest.mark.live
 
 LIVE = {"mode": "live", "corridor_id": "delhi_agra", "max_delay_hours": 4}
+# TC-072: delhi_karnal is smoke-tested here before it is enabled (FR-030).
+CORRIDOR_IDS = ("delhi_agra", "delhi_karnal")
 REPLAY = {"mode": "replay", "scenario_id": "morning_fog_v1", "max_delay_hours": 4}
 ENV = {"LIVE_ENABLED": "true", "WEATHER_MODEL": "ecmwf_ifs", "AWS_REGION": "ap-south-1"}
 URL = os.environ.get("DRISHTIROUTE_URL", "").rstrip("/")
@@ -67,20 +69,24 @@ def _summary(where, b, elapsed_s):
         f"h={r['nominal_duration_s'] / 3600:.2f} bins={r['bin_count']} "
         f"candidates={len(b['candidates'])} worst_case_eqkm={worst} min_vis_m={min_vis} "
         f"grid_offset_km_max={max(x['grid_offset_km'] for x in r['bins']):.1f} "
+        f"model_run_utc={b['provenance']['model_run_utc']} "
         f"warnings={sorted(w['code'] for w in b['warnings'])} elapsed_s={elapsed_s:.2f}"
     )
 
 
-def test_local_live_analysis():
+@pytest.mark.parametrize("corridor_id", CORRIDOR_IDS)
+def test_local_live_analysis(corridor_id):
     t = time.monotonic()
-    out = handle(_event(LIVE), _Ctx(), DEFAULT_PROVIDERS, environ=ENV)
+    body = {**LIVE, "corridor_id": corridor_id}
+    out = handle(_event(body), _Ctx(), DEFAULT_PROVIDERS, environ=ENV)
     elapsed = time.monotonic() - t
     b = json.loads(out["body"])
     if out["statusCode"] != 200:
         validate_error(b, out["statusCode"])
         pytest.fail(f"live analysis returned {b['error']['code']}")
     _check_tc066(b)
-    _summary("local", b, elapsed)
+    assert b["route"]["corridor_id"] == corridor_id
+    _summary(f"local {corridor_id}", b, elapsed)
 
 
 def _post(body):

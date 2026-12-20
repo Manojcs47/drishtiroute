@@ -5,6 +5,11 @@
       "label": "Delhi → Agra",
       "origin": [77.2090, 28.6139],
       "destination": [78.0081, 27.1767]
+    },
+    "delhi_karnal": {
+      "label": "Delhi → Karnal",
+      "origin": [77.2090, 28.6139],
+      "destination": [76.9905, 29.6857]
     }
   }
 }

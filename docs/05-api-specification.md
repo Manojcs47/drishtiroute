@@ -70,7 +70,7 @@ The client sends `Content-Type: application/json`. The body must be no larger th
 
 The allowlists grow only through code changes:
 
-- `delhi_karnal` is added to `corridor_id` once P1-3 passes.
+- `delhi_karnal` is accepted as a `corridor_id` (P1-3, enabled 20 Dec 2026 after its live smoke pass, TC-072).
 - `archived_fog_2025_12_30` is accepted as a `scenario_id` (P1-1, enabled 19 Dec 2026).
 
 ### 4.2 Validation rules (all return 400 `BAD_INPUT` with `error.field`)

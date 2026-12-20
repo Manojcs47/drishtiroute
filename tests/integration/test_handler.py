@@ -1,6 +1,8 @@
 """T-22: lambda handler end to end with fake providers (TC-042 … TC-050)."""
 
+import re
 import time
+from pathlib import Path
 
 import pytest
 
@@ -491,4 +493,33 @@ def test_tc071_weather_failure_skips_the_run_time():
     weather = FakeWeather(error=AppError("WEATHER_UNAVAILABLE"))
     r = run(event(body=LIVE), providers(weather=weather, model_run=model_run))
     assert r["statusCode"] == 503 and model_run.calls == []
+
+
+# --- TC-072 / FR-030: second corridor (P1-3), enabled after its live smoke pass ----------------
+
+
+class RecordingRoute(FakeRoute):
+    def __call__(self, corridor, region, deadline, stats):
+        self.corridor = corridor
+        return super().__call__(corridor, region, deadline, stats)
+
+
+def test_tc072_delhi_karnal_is_allowlisted_with_fixed_endpoints():
+    route = RecordingRoute()
+    b = body_of(run(event(body={**LIVE, "corridor_id": "delhi_karnal"}), providers(route)))
+    validate_success(b, "live")
+    assert b["route"]["corridor_id"] == "delhi_karnal"
+    assert b["route"]["label"] == "Delhi → Karnal"
+    assert route.corridor.origin == (77.2090, 28.6139)
+    assert route.corridor.destination == (76.9905, 29.6857)
+
+
+def test_ui_route_options_match_the_corridor_allowlist():
+    from corridors import load_corridors
+
+    html = (Path(__file__).resolve().parents[2] / "src" / "web" / "index.html").read_text()
+    select = re.search(r'<select id="corridor"[^>]*>(.*?)</select>', html, re.S).group(1)
+    options = dict(re.findall(r'<option value="([a-z_]+)">([^<]+)</option>', select))
+    assert options == {cid: c.label for cid, c in load_corridors().items()}
+    assert list(options) == ["delhi_agra", "delhi_karnal"]
 
