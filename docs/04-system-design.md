@@ -128,7 +128,7 @@ The two failure boundaries are independent. No error in either one leads to repl
 | `core/timeseries.py` | `HourlySeries.from_samples(times_s, values)`, `interpolate(series, t_s) -> float or None` | Times are UTC epoch seconds |
 | `core/exposure.py` | `penalty(v)`, `candidate_departures(d0_s, max_delay_h)`, `evaluate(bins, series, d0_s, max_delay_h) -> tuple[CandidateResult, ...]`, `select(candidates, total_m, max_delay_h) -> Selection`, `analyse(...) -> Analysis` | Pure, deterministic |
 | `adapters/location.py` | `class LocationClient: calculate_route(origin_lonlat, destination_lonlat, deadline) -> RouteFetch(legs_raw, summary, pricing_bucket, notices)` | boto3 client created lazily and reused while warm |
-| `adapters/weather.py` | `fetch_visibility(points, start_utc, end_utc, deadline) -> WeatherSnapshot`; P1-2 `fetch_model_run_time(model, deadline) -> datetime or None` | stdlib `urllib.request` |
+| `adapters/weather.py` | `fetch_visibility(points, start_utc, end_utc, deadline) -> WeatherSnapshot`; P1-2 `fetch_model_run_time(deadline, *, model) -> int or None` (UTC epoch seconds; the handler converts it to ISO) | stdlib `urllib.request` |
 
 ### 3.1 Data models
 
@@ -429,7 +429,7 @@ This uses `urllib.request` with timeout `min(5, remaining − 1)`, a header `Use
 
 `GET https://api.open-meteo.com/data/ecmwf_ifs/static/meta.json` with a 2 s timeout and no retry. Read `last_run_initialisation_time` (Unix seconds) and convert it to ISO UTC. Example from the probe: 1797530400 → 2026-12-17T18:00Z.
 
-This endpoint is undocumented. If it is missing, null or not an integer, return null. The value is the latest run *at fetch time*; a new run could land between the two calls, and the UI notes this ("latest available run when fetched").
+This endpoint is undocumented. If it is missing, null, not an integer or outside 2000–2100, return null. The handler calls it after the weather request, only if ≥ 3 s remain (§7.3), and any failure leaves the analysis unchanged; `model_run_utc` is null and `RUN_TIME_UNAVAILABLE` is added. The value is the latest run *at fetch time*; a new run could land between the two calls, and the UI notes this ("latest available run when fetched").
 
 ---
 

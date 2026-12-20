@@ -11,6 +11,7 @@ from tests.integration.support import (
     LIVE_ENV,
     NOW,
     FakeContext,
+    FakeModelRun,
     FakeRoute,
     FakeWeather,
     body_of,
@@ -444,3 +445,50 @@ def test_tc050_unexpected_error_is_generic(monkeypatch, capsys):
 def test_lambda_handler_entry_point_serves_static():
     r = handler.lambda_handler(event("GET", "/", body=None), FakeContext())
     assert r["statusCode"] == 200
+
+
+# --- TC-071: model run time in live provenance (P1-2) -----------------------------------------
+
+RUN_S = 1_797_703_200  # AUTHORED: 2026-12-19T18:00Z
+
+
+def test_tc071_known_run_time_is_reported_and_drops_the_warning():
+    model_run = FakeModelRun(RUN_S)
+    b = body_of(run(event(body=LIVE), providers(model_run=model_run)))
+    validate_success(b, "live")
+    assert b["provenance"]["model_run_utc"] == "2026-12-19T18:00:00Z"
+    assert "RUN_TIME_UNAVAILABLE" not in {w["code"] for w in b["warnings"]}
+    ((remaining_s, model),) = model_run.calls
+    assert model == "ecmwf_ifs" and remaining_s > 0
+
+
+@pytest.mark.parametrize(
+    "model_run",
+    [FakeModelRun(None), FakeModelRun(error=RuntimeError("authored")), FakeModelRun("1797703200"),
+     FakeModelRun(True)],
+    ids=["none", "raises", "string", "bool"],
+)
+def test_tc071_unknown_run_time_is_null_with_warning_and_same_result(model_run):
+    known = body_of(run(event(body=LIVE), providers(model_run=FakeModelRun(RUN_S))))
+    r = run(event(body=LIVE), providers(model_run=model_run))
+    assert r["statusCode"] == 200
+    b = body_of(r)
+    validate_success(b, "live")
+    assert b["provenance"]["model_run_utc"] is None
+    assert "RUN_TIME_UNAVAILABLE" in {w["code"] for w in b["warnings"]}
+    for key in ("status", "selected_candidate_id", "candidates", "selection"):
+        assert b[key] == known[key]
+
+
+def test_tc071_replay_never_asks_for_the_run_time():
+    model_run = FakeModelRun(RUN_S)
+    b = body_of(run(event(body=REPLAY), providers(model_run=model_run)))
+    assert model_run.calls == [] and b["provenance"]["model_run_utc"] is None
+
+
+def test_tc071_weather_failure_skips_the_run_time():
+    model_run = FakeModelRun(RUN_S)
+    weather = FakeWeather(error=AppError("WEATHER_UNAVAILABLE"))
+    r = run(event(body=LIVE), providers(weather=weather, model_run=model_run))
+    assert r["statusCode"] == 503 and model_run.calls == []
+

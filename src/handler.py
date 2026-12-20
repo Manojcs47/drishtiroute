@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from adapters.types import RouteFetch
-from adapters.weather import WeatherSnapshot, fetch_visibility
+from adapters.weather import WeatherSnapshot, fetch_model_run_time, fetch_visibility
 from config import DEADLINE_S, LAMBDA_RESERVE_S, load_settings
 from core.exposure import analyse, weather_window
 from core.route import RouteInvalid, normalize_route, sample_route
@@ -54,6 +54,7 @@ _cold_start = True
 
 type RouteProvider = Callable[[Corridor, str, Deadline, RequestStats], RouteFetch]
 type WeatherProvider = Callable[..., WeatherSnapshot]
+type ModelRunProvider = Callable[..., int | None]
 
 
 def _default_route(
@@ -68,6 +69,7 @@ def _default_route(
 class Providers:
     route: RouteProvider = _default_route
     weather: WeatherProvider = fetch_visibility
+    model_run: ModelRunProvider = fetch_model_run_time
     wall_clock: Callable[[], float] = time.time
     monotonic: Callable[[], float] = time.monotonic
 
@@ -112,6 +114,15 @@ def _log_exception(exc: BaseException) -> None:
     print(f"ERROR internal_exception type={type(exc).__name__} at {frames}", file=sys.stderr)
 
 
+def _model_run_s(providers: Providers, deadline: Deadline, model: str) -> int | None:
+    """P1-2, best-effort: the model run time never blocks or changes an analysis (FR-029)."""
+    try:
+        value = providers.model_run(deadline, model=model)
+    except Exception:  # noqa: BLE001 - the adapter never raises; this guards injected providers
+        return None
+    return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
 def _run_live(
     req: AnalyseRequest,
     request_id: str,
@@ -153,6 +164,7 @@ def _run_live(
     weather_retrieved_s = providers.wall_clock()
     if deadline.expired():
         raise AppError("TIMEOUT", log_reason="after_weather")
+    model_run_s = _model_run_s(providers, deadline, snap.model)
 
     t = mono()
     analysis = analyse(route, bins, snap.series, d0, req.max_delay_hours)
@@ -163,7 +175,7 @@ def _run_live(
         "weather_provider": "open-meteo",
         "weather_model": snap.model,
         "weather_retrieved_utc": iso_utc(weather_retrieved_s),
-        "model_run_utc": None,
+        "model_run_utc": iso_utc(model_run_s) if model_run_s is not None else None,
         "route_provider": "amazon_location",
         "route_retrieved_utc": iso_utc(route_retrieved_s),
         "scenario": None,
@@ -173,7 +185,7 @@ def _run_live(
         model_forecast=True,
         synthetic=False,
         live=True,
-        model_run_known=False,
+        model_run_known=model_run_s is not None,
         grid_offset_km=snap.grid_offset_km,
         status=analysis.selection.status,
         notice_codes=fetch.notice_codes,

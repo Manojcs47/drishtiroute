@@ -92,10 +92,26 @@ class FakeWeather:
         return WeatherSnapshot(series, tuple(self.offset_km for _ in points), model)
 
 
-def providers(route=None, weather=None, now=NOW):
+class FakeModelRun:
+    """P1-2 stand-in: returns ``value`` (epoch seconds or None) or raises ``error``."""
+
+    def __init__(self, value=None, error=None):
+        self.value = value
+        self.error = error
+        self.calls = []
+
+    def __call__(self, deadline, *, model):
+        self.calls.append((deadline.remaining_s(), model))
+        if self.error is not None:
+            raise self.error
+        return self.value
+
+
+def providers(route=None, weather=None, now=NOW, model_run=None):
     return Providers(
         route=route or FakeRoute(),
         weather=weather or FakeWeather(),
+        model_run=model_run or FakeModelRun(),
         wall_clock=lambda: now,
     )
 

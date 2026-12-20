@@ -21,7 +21,7 @@ from botocore.exceptions import ClientError, EndpointConnectionError, ReadTimeou
 
 from adapters import location, weather
 from adapters.location import calculate_route
-from adapters.weather import fetch_visibility
+from adapters.weather import fetch_model_run_time, fetch_visibility
 from config import DEADLINE_S, LAMBDA_RESERVE_S
 from handler import Providers, handle
 from tests.integration.support import LIVE_ENV, NOW, FakeContext, body_of, event, summary_lines
@@ -136,10 +136,23 @@ class Opener:
         return len(self.timeouts)
 
 
-def scenario(route_steps, weather_steps=(), remaining_ms=25_000):
+class MetaOpener(Opener):
+    """Like Opener, but "ok" returns an AUTHORED meta.json body (P1-2)."""
+
+    def __call__(self, request, timeout):
+        if self.steps and self.steps[0] == "ok":
+            self.steps.pop(0)
+            self.timeouts.append(timeout)
+            self.clock.advance(self.latency_s)
+            return Resp(json.dumps({"last_run_initialisation_time": 1_797_703_200}).encode())
+        return super().__call__(request, timeout)
+
+
+def scenario(route_steps, weather_steps=(), remaining_ms=25_000, meta_steps=None):
     clock = Clock()
     client = RouteClient(clock, route_steps)
     opener = Opener(clock, weather_steps)
+    meta = MetaOpener(clock, meta_steps or ())
 
     def route(corridor, region, deadline, stats):
         return calculate_route(
@@ -150,11 +163,17 @@ def scenario(route_steps, weather_steps=(), remaining_ms=25_000):
     prov = Providers(
         route=route,
         weather=functools.partial(fetch_visibility, opener=opener),
+        model_run=(
+            functools.partial(fetch_model_run_time, opener=meta)
+            if meta_steps is not None
+            else lambda _deadline, *, model: None
+        ),
         wall_clock=lambda: NOW,
         monotonic=clock,
     )
     r = handle(event(body=LIVE), FakeContext(remaining_ms=remaining_ms), prov, environ=LIVE_ENV)
     budget = min(DEADLINE_S, remaining_ms / 1000 - LAMBDA_RESERVE_S)
+    scenario.meta = meta
     return r, client, opener, clock.t, budget
 
 
@@ -284,3 +303,47 @@ def test_malformed_weather_payload_is_upstream_schema(payload):
 def test_weather_body_over_one_megabyte_is_upstream_schema():
     r, _, _, _, _ = scenario([(1.0, ROUTE_OK)], [b" " * (weather.MAX_RESPONSE_BYTES + 1)])
     assert_coded_live_error(r, "UPSTREAM_SCHEMA", 502)
+
+
+# --- TC-071: the model-run lookup (P1-2) with the real adapter --------------------------------
+
+
+def test_tc071_run_time_fetched_after_weather_within_budget():
+    r, _, opener, elapsed, budget = scenario([(1.0, ROUTE_OK)], ["ok"], meta_steps=["ok"])
+    assert r["statusCode"] == 200
+    assert body_of(r)["provenance"]["model_run_utc"] == "2026-12-19T18:00:00Z"
+    assert opener.calls == 1 and scenario.meta.timeouts == [2.0]
+    assert elapsed <= budget
+
+
+def test_tc071_meta_timeout_keeps_the_result_and_ends_before_the_deadline():
+    # Route and weather leave 3.5 s: the lookup times out after 2 s, leaving 1.5 s.
+    r, _, _, elapsed, budget = scenario(
+        [(budget_minus(4.0), ROUTE_OK)], ["ok"], meta_steps=["timeout"]
+    )
+    assert r["statusCode"] == 200
+    b = body_of(r)
+    assert b["provenance"]["model_run_utc"] is None
+    assert "RUN_TIME_UNAVAILABLE" in {w["code"] for w in b["warnings"]}
+    assert scenario.meta.timeouts == [2.0]
+    assert elapsed == pytest.approx(budget - 1.5)
+
+
+@pytest.mark.parametrize("status", [404, 500])
+def test_tc071_meta_http_error_is_not_retried(status):
+    r, _, _, elapsed, budget = scenario([(1.0, ROUTE_OK)], ["ok"], meta_steps=[status])
+    assert r["statusCode"] == 200
+    assert body_of(r)["provenance"]["model_run_utc"] is None
+    assert scenario.meta.calls == 1 and elapsed <= budget
+
+
+def test_tc071_no_lookup_when_under_three_seconds_remain():
+    # Route and weather leave 2.5 s.
+    r, _, _, elapsed, budget = scenario(
+        [(budget_minus(3.0), ROUTE_OK)], ["ok"], meta_steps=["ok"]
+    )
+    assert r["statusCode"] == 200
+    assert scenario.meta.calls == 0
+    assert body_of(r)["provenance"]["model_run_utc"] is None
+    assert elapsed < budget
+

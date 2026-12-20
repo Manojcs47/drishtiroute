@@ -749,7 +749,8 @@
       ...(archived
         ? fact("Weather captured", p.weather_retrieved_utc ? fmtTimeFull(p.weather_retrieved_utc) : "Unknown")
         : fact("Weather fetched", p.weather_retrieved_utc ? fmtTime(p.weather_retrieved_utc) : "Not applicable (fixture)")),
-      ...fact("Model run time", p.model_run_utc ? fmtTime(p.model_run_utc) : "Run time unavailable"),
+      ...fact("Model run time", !live ? "Not applicable (replay)"
+        : p.model_run_utc ? `${fmtTimeFull(p.model_run_utc)} (latest available run when fetched)` : "Run time unavailable"),
       ...fact("Segments", `${r.bin_count} equal-distance segments of about ${fmtNum(r.distance_m / 1000 / r.bin_count)} km` +
         (offsets.length ? `; largest distance to a model grid point ${fmtNum(Math.max(...offsets))} km.`
           : archived ? "; model grid distances are in the scenario notes." : "; no model grid (fixture).")),

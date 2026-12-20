@@ -22,6 +22,12 @@ from errors import AppError
 from runtime import Deadline, RequestStats
 
 FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
+META_URL_TEMPLATE = "https://api.open-meteo.com/data/{model}/static/meta.json"
+META_TIMEOUT_S = 2.0
+META_MIN_REMAINING_S = 3.0  # docs/04 §6.4: skipped if < 3 s remain
+# Plausible model-run bounds (2000-01-01 .. 2100-01-01 UTC); anything else is treated as missing.
+META_MIN_RUN_S = 946_684_800
+META_MAX_RUN_S = 4_102_444_800
 USER_AGENT = "DrishtiRoute/1.0 (hackathon prototype)"
 MAX_RESPONSE_BYTES = 1_000_000
 ATTEMPT_TIMEOUT_S = 5.0
@@ -29,6 +35,7 @@ TIMEOUT_MARGIN_S = 1.0
 RETRY_MIN_REMAINING_S = 6.0
 MAX_ATTEMPTS = 2
 _TIME_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$")
+_MODEL_RE = re.compile(r"^[a-z0-9_]{1,40}$")
 _NON_FINITE = object()  # sentinel for NaN / Infinity literals
 
 type Opener = Callable[[urllib.request.Request, float], Any]
@@ -193,3 +200,31 @@ def fetch_visibility(
             raise AppError("TIMEOUT", log_reason=reason)
         raise AppError("WEATHER_UNAVAILABLE", log_reason=reason)
     raise AssertionError("unreachable")  # pragma: no cover
+
+
+def meta_url(model: str) -> str:
+    return META_URL_TEMPLATE.format(model=model)
+
+
+def fetch_model_run_time(
+    deadline: Deadline, *, model: str = "ecmwf_ifs", opener: Opener | None = None
+) -> int | None:
+    """P1-2 (docs/04 §6.3): the latest model run at fetch time, as UTC epoch seconds, or None.
+
+    Best-effort: one request with a 2 s timeout and no retry, skipped if < 3 s remain, so it
+    always ends at least 1 s before the deadline. It never raises, so it can never change an
+    analysis result. The endpoint is undocumented; any surprise -> None.
+    """
+    if not _MODEL_RE.match(model) or deadline.remaining_s() < META_MIN_REMAINING_S:
+        return None
+    try:
+        raw = _get(opener or _default_opener, meta_url(model), META_TIMEOUT_S)
+        data = json.loads(raw.decode("utf-8"))
+    except Exception:  # noqa: BLE001 - best-effort by contract (FR-029)
+        return None
+    value = data.get("last_run_initialisation_time") if isinstance(data, dict) else None
+    if not isinstance(value, int) or isinstance(value, bool):
+        return None
+    if not META_MIN_RUN_S <= value <= META_MAX_RUN_S:
+        return None
+    return value

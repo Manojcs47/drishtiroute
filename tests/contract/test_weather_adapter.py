@@ -12,9 +12,12 @@ import pytest
 from adapters.weather import (
     FORECAST_URL,
     MAX_RESPONSE_BYTES,
+    META_TIMEOUT_S,
     USER_AGENT,
     build_url,
+    fetch_model_run_time,
     fetch_visibility,
+    meta_url,
     parse_response,
 )
 from errors import AppError
@@ -348,3 +351,101 @@ def test_zero_visibility_is_kept():
     data[0]["hourly"]["visibility"][0] = 0
     series, _ = parse_response(body(data), POINTS3)
     assert series[0].values_m[0] == 0.0
+
+
+# --- TC-071: model run time (P1-2), best-effort, never raises ---------------------------
+
+RUN_S = 1_797_703_200  # 2026-12-19T18:00Z; AUTHORED value in the documented field
+META_OK = {"last_run_initialisation_time": RUN_S, "update_interval_seconds": 21600}
+
+
+def run_time(opener, budget_s=18.0, clock=None, model="ecmwf_ifs"):
+    deadline = Deadline(budget_s) if clock is None else Deadline(budget_s, clock=clock)
+    return fetch_model_run_time(deadline, model=model, opener=opener)
+
+
+def test_tc071_meta_url_is_fixed_per_model():
+    assert meta_url("ecmwf_ifs") == (
+        "https://api.open-meteo.com/data/ecmwf_ifs/static/meta.json"
+    )
+
+
+def test_tc071_ok_returns_epoch_seconds_with_one_request_and_2s_timeout():
+    opener = FakeOpener(body(META_OK))
+    assert run_time(opener) == RUN_S
+    assert len(opener.requests) == 1
+    assert opener.requests[0].full_url == meta_url("ecmwf_ifs")
+    assert opener.requests[0].get_header("User-agent") == USER_AGENT
+    assert opener.timeouts == [META_TIMEOUT_S] and META_TIMEOUT_S == 2.0
+
+
+@pytest.mark.parametrize(
+    "outcome",
+    [
+        http_error(404),
+        http_error(503),
+        TimeoutError("timed out"),
+        urllib.error.URLError("unreachable"),
+        ConnectionResetError(),
+    ],
+    ids=["404", "503", "timeout", "urlerror", "reset"],
+)
+def test_tc071_failures_give_none_without_retry(outcome):
+    opener = FakeOpener(outcome)
+    assert run_time(opener) is None
+    assert len(opener.requests) == 1
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"last_run_initialisation_time": "1797703200"},
+        {"last_run_initialisation_time": 1797703200.0},
+        {"last_run_initialisation_time": True},
+        {"last_run_initialisation_time": None},
+        {"last_run_initialisation_time": 0},
+        {"last_run_initialisation_time": -3600},
+        {"last_run_initialisation_time": 10**13},
+        {"other": 1},
+        [RUN_S],
+    ],
+    ids=["string", "float", "bool", "null", "zero", "negative", "huge", "missing", "list"],
+)
+def test_tc071_non_integer_or_implausible_gives_none(payload):
+    assert run_time(FakeOpener(body(payload))) is None
+
+
+@pytest.mark.parametrize("raw", [b"", b"not json", b"\xff\xfe", b"{" * 5000])
+def test_tc071_unparseable_gives_none(raw):
+    assert run_time(FakeOpener(raw)) is None
+
+
+def test_tc071_non_200_and_oversized_give_none():
+    class Status204(FakeOpener):
+        def __call__(self, request, timeout):
+            super().__call__(request, timeout)
+            return FakeResponse(body(META_OK), status=204)
+
+    assert run_time(Status204(b"")) is None
+    assert run_time(FakeOpener(b" " * (MAX_RESPONSE_BYTES + 1))) is None
+
+
+def test_tc071_request_needs_three_seconds_left():
+    opener = FakeOpener(body(META_OK))
+    assert run_time(opener, budget_s=3.2) == RUN_S
+    assert opener.timeouts == [2.0]
+
+
+def test_tc071_no_request_when_under_three_seconds_remain():
+    opener = FakeOpener()
+    for budget_s in (2.9, 1.0, 0.0, -1.0):
+        assert run_time(opener, budget_s=budget_s) is None
+    assert opener.requests == []
+
+
+@pytest.mark.parametrize("model", ["", "../x", "ecmwf_ifs/../../v1", "ECMWF IFS"])
+def test_tc071_bad_model_name_makes_no_request(model):
+    opener = FakeOpener()
+    assert run_time(opener, model=model) is None
+    assert opener.requests == []
+
